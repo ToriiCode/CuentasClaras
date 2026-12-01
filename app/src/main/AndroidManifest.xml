@@ -58,6 +58,18 @@
             android:name=".ui.dashboard.DashboardActivity"
             android:exported="false" />
 
+        <!-- Movimientos financieros (CRUD SQLite) -->
+        <activity
+            android:name=".ui.transactions.TransactionsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Perfil local, foto de perfil y ajustes -->
+        <activity
+            android:name=".ui.profile.ProfileSettingsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>

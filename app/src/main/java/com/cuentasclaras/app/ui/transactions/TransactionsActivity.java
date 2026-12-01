@@ -1,0 +1,281 @@
+package com.cuentasclaras.app.ui.transactions;
+
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ArrayAdapter;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.cuentasclaras.app.R;
+import com.cuentasclaras.app.data.local.model.Transaction;
+import com.cuentasclaras.app.data.repository.AuthRepository;
+import com.cuentasclaras.app.databinding.ActivityTransactionsBinding;
+import com.cuentasclaras.app.ui.common.ResourceState;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.firebase.auth.FirebaseUser;
+
+import java.util.Locale;
+
+/**
+ * Pantalla de Gastos e Ingresos (SQLite local, 100% funcional sin conexión).
+ * Incluye formulario con RadioButton, Spinner, CheckBox, RatingBar y RecyclerView CRUD.
+ */
+public class TransactionsActivity extends AppCompatActivity {
+
+    public static final String EXTRA_FILTER_TYPE = "extra_filter_type";
+    public static final String EXTRA_OPEN_FORM = "extra_open_form";
+
+    private static final String STATE_EDITING_ID = "state_editing_id";
+    private static final String STATE_EDITING_DATE = "state_editing_date";
+    private static final String STATE_LAT = "state_lat";
+    private static final String STATE_LNG = "state_lng";
+    private static final String STATE_HAS_LOC = "state_has_loc";
+
+    private ActivityTransactionsBinding binding;
+    private TransactionsViewModel viewModel;
+    private TransactionAdapter adapter;
+    private String currentUserId;
+
+    private long editingTransactionId = -1L;
+    private long editingDateMillis = 0L;
+    private double capturedLat = 0.0;
+    private double capturedLng = 0.0;
+    private boolean hasCapturedLocation = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        binding = ActivityTransactionsBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        FirebaseUser user = new AuthRepository().getCurrentUser();
+        if (user == null) {
+            finish();
+            return;
+        }
+        currentUserId = user.getUid();
+
+        if (savedInstanceState != null) {
+            editingTransactionId = savedInstanceState.getLong(STATE_EDITING_ID, -1L);
+            editingDateMillis = savedInstanceState.getLong(STATE_EDITING_DATE, 0L);
+            capturedLat = savedInstanceState.getDouble(STATE_LAT, 0.0);
+            capturedLng = savedInstanceState.getDouble(STATE_LNG, 0.0);
+            hasCapturedLocation = savedInstanceState.getBoolean(STATE_HAS_LOC, false);
+        }
+
+        setupToolbar();
+        setupRecyclerView();
+        setupListeners();
+        applyIntentExtras();
+
+        viewModel = new ViewModelProvider(this).get(TransactionsViewModel.class);
+        observeViewModel();
+        viewModel.loadTransactions(currentUserId);
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putLong(STATE_EDITING_ID, editingTransactionId);
+        outState.putLong(STATE_EDITING_DATE, editingDateMillis);
+        outState.putDouble(STATE_LAT, capturedLat);
+        outState.putDouble(STATE_LNG, capturedLng);
+        outState.putBoolean(STATE_HAS_LOC, hasCapturedLocation);
+    }
+
+    private void setupToolbar() {
+        binding.toolbarTransactions.setNavigationOnClickListener(v -> finish());
+    }
+
+    private void applyIntentExtras() {
+        String filterType = getIntent().getStringExtra(EXTRA_FILTER_TYPE);
+        if (Transaction.TYPE_INCOME.equals(filterType)) {
+            binding.rbIncome.setChecked(true);
+        } else {
+            binding.rbExpense.setChecked(true);
+        }
+        if (getIntent().getBooleanExtra(EXTRA_OPEN_FORM, false)) {
+            binding.etAmount.requestFocus();
+        }
+        updateLocationLabel();
+    }
+
+    private void setupRecyclerView() {
+        adapter = new TransactionAdapter(new TransactionAdapter.OnTransactionActionListener() {
+            @Override
+            public void onEdit(Transaction transaction) {
+                populateFormForEdit(transaction);
+            }
+
+            @Override
+            public void onDelete(Transaction transaction) {
+                confirmDelete(transaction);
+            }
+
+            @Override
+            public void onOpenOnMap(Transaction transaction) {
+                openExternalMapsForTransaction(transaction);
+            }
+        });
+        binding.rvTransactions.setLayoutManager(new LinearLayoutManager(this));
+        binding.rvTransactions.setAdapter(adapter);
+    }
+
+    private void setupListeners() {
+        binding.btnSaveTransaction.setOnClickListener(v -> {
+            String type = binding.rbExpense.isChecked()
+                    ? Transaction.TYPE_EXPENSE
+                    : Transaction.TYPE_INCOME;
+            String rawAmount = binding.etAmount.getText() != null
+                    ? binding.etAmount.getText().toString() : "";
+            String description = binding.etDescription.getText() != null
+                    ? binding.etDescription.getText().toString() : "";
+            String category = binding.spCategory.getSelectedItem() != null
+                    ? binding.spCategory.getSelectedItem().toString() : "Otros";
+            boolean recurring = binding.cbRecurring.isChecked();
+            float rating = binding.rbWorthIt.getRating();
+
+            viewModel.saveTransaction(
+                    editingTransactionId,
+                    currentUserId,
+                    type,
+                    rawAmount,
+                    category,
+                    description,
+                    recurring,
+                    rating,
+                    capturedLat,
+                    capturedLng,
+                    hasCapturedLocation,
+                    editingDateMillis
+            );
+        });
+
+        binding.btnCancelEdit.setOnClickListener(v -> resetForm());
+
+        binding.btnCaptureLocation.setOnClickListener(v ->
+                Snackbar.make(binding.getRoot(),
+                        "La captura GPS en vivo se conectará en la Etapa 4.",
+                        Snackbar.LENGTH_SHORT).show());
+    }
+
+    private void observeViewModel() {
+        viewModel.getTransactions().observe(this, list -> {
+            adapter.submitList(list);
+            binding.tvEmptyTransactions.setVisibility(
+                    (list == null || list.isEmpty()) ? View.VISIBLE : View.GONE);
+        });
+
+        viewModel.getActionState().observe(this, state -> {
+            if (state == null) {
+                return;
+            }
+            binding.pbTransactions.setVisibility(
+                    state.getStatus() == ResourceState.Status.LOADING ? View.VISIBLE : View.GONE);
+
+            if (state.getStatus() == ResourceState.Status.SUCCESS) {
+                if (state.getMessage() != null) {
+                    Snackbar.make(binding.getRoot(), state.getMessage(), Snackbar.LENGTH_SHORT).show();
+                }
+                if ("CREATED".equals(state.getData()) || "UPDATED".equals(state.getData())) {
+                    resetForm();
+                }
+            } else if (state.getStatus() == ResourceState.Status.ERROR && state.getMessage() != null) {
+                Snackbar.make(binding.getRoot(), state.getMessage(), Snackbar.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void populateFormForEdit(Transaction tx) {
+        editingTransactionId = tx.getId();
+        editingDateMillis = tx.getDateMillis();
+        binding.tvFormHeader.setText("Editar movimiento #" + tx.getId());
+        if (tx.isExpense()) {
+            binding.rbExpense.setChecked(true);
+        } else {
+            binding.rbIncome.setChecked(true);
+        }
+        binding.etAmount.setText(String.valueOf(tx.getAmount()));
+        binding.etDescription.setText(tx.getDescription());
+        selectCategoryInSpinner(tx.getCategory());
+        binding.cbRecurring.setChecked(tx.isRecurring());
+        binding.rbWorthIt.setRating(tx.getWorthItRating());
+
+        capturedLat = tx.getLatitude();
+        capturedLng = tx.getLongitude();
+        hasCapturedLocation = tx.hasLocation();
+        updateLocationLabel();
+
+        binding.btnSaveTransaction.setText(R.string.btn_update_transaction);
+        binding.btnCancelEdit.setVisibility(View.VISIBLE);
+    }
+
+    private void selectCategoryInSpinner(String category) {
+        if (binding.spCategory.getAdapter() instanceof ArrayAdapter) {
+            @SuppressWarnings("unchecked")
+            ArrayAdapter<CharSequence> spinnerAdapter = (ArrayAdapter<CharSequence>) binding.spCategory.getAdapter();
+            int pos = spinnerAdapter.getPosition(category);
+            if (pos >= 0) {
+                binding.spCategory.setSelection(pos);
+            }
+        }
+    }
+
+    private void resetForm() {
+        editingTransactionId = -1L;
+        editingDateMillis = 0L;
+        binding.tvFormHeader.setText("Nuevo movimiento");
+        binding.rbExpense.setChecked(true);
+        binding.etAmount.setText("");
+        binding.etDescription.setText("");
+        binding.spCategory.setSelection(0);
+        binding.cbRecurring.setChecked(false);
+        binding.rbWorthIt.setRating(4f);
+        capturedLat = 0.0;
+        capturedLng = 0.0;
+        hasCapturedLocation = false;
+        updateLocationLabel();
+        binding.btnSaveTransaction.setText(R.string.btn_save_transaction);
+        binding.btnCancelEdit.setVisibility(View.GONE);
+    }
+
+    private void updateLocationLabel() {
+        if (hasCapturedLocation) {
+            binding.tvLocationStatus.setText(String.format(
+                    Locale.US, "GPS: %.5f, %.5f", capturedLat, capturedLng));
+        } else {
+            binding.tvLocationStatus.setText("Sin coordenadas GPS");
+        }
+    }
+
+    private void confirmDelete(Transaction tx) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.dialog_confirm_delete_title)
+                .setMessage("¿Deseas eliminar \"" + tx.getDescription() + "\" de tu historial local?")
+                .setPositiveButton(R.string.action_delete, (dialog, which) ->
+                        viewModel.deleteTransaction(tx.getId(), currentUserId))
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private void openExternalMapsForTransaction(Transaction tx) {
+        try {
+            String uri = String.format(Locale.US, "geo:%f,%f?q=%f,%f(%s)",
+                    tx.getLatitude(), tx.getLongitude(),
+                    tx.getLatitude(), tx.getLongitude(),
+                    Uri.encode(tx.getDescription()));
+            Intent mapIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
+            startActivity(mapIntent);
+        } catch (Exception e) {
+            Snackbar.make(binding.getRoot(),
+                    "No se encontró una aplicación de mapas instalada.",
+                    Snackbar.LENGTH_LONG).show();
+        }
+    }
+}
