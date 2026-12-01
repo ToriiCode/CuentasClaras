@@ -1,0 +1,179 @@
+rules_version = '2';
+
+// ============================================================================
+// Modelo de datos asumido — Cuentas Claras (Cloud Firestore)
+// ============================================================================
+//
+// Este archivo de reglas protege las colecciones privadas por usuario de la
+// aplicación Android "Cuentas Claras". Cada usuario autenticado mediante
+// Firebase Authentication (request.auth.uid) solo puede acceder a sus propios
+// documentos bajo su espacio de nombres `users/{userId}`.
+//
+// 1. Colección: users/{userId}/budgets/{budgetId}
+//    Propósito: Presupuestos mensuales por categoría de cada usuario.
+//    Campos obligatorios y únicos permitidos (lista cerrada):
+//      - month       : string (obligatorio, exactamente 7 caracteres,
+//                      formato YYYY-MM con mes válido 01..12)
+//      - category    : string (obligatorio, no vacío, 1..60 caracteres)
+//      - limitAmount : number int|float (obligatorio, > 0 y <= 999999999)
+//      - notes       : string (obligatorio, 0..250 caracteres; admite "")
+//      - updatedAt   : int (obligatorio, > 0; marca de tiempo en milisegundos)
+//
+// 2. Colección: users/{userId}/savingsGoals/{goalId}
+//    Propósito: Metas de ahorro personales de cada usuario.
+//    Campos obligatorios y únicos permitidos (lista cerrada):
+//      - title         : string (obligatorio, no vacío, 1..100 caracteres)
+//      - targetAmount  : number int|float (obligatorio, > 0 y <= 999999999)
+//      - currentAmount : number int|float (obligatorio, >= 0 y <= 999999999)
+//      - deadline      : string (obligatorio, 0..20 caracteres; admite "")
+//      - notes         : string (obligatorio, 0..250 caracteres; admite "")
+//      - updatedAt     : int (obligatorio, > 0; marca de tiempo en milisegundos)
+//
+// Cualquier otra ruta, colección o subcolección (incluido el documento raíz
+// `users/{userId}` y el acceso cruzado entre usuarios) queda denegada por
+// defecto.
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========================================================================
+    // Funciones auxiliares de autenticación y propiedad
+    // ========================================================================
+
+    // Verifica que la petición provenga de un usuario autenticado.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Verifica que el usuario autenticado sea el propietario de la ruta.
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // ========================================================================
+    // Funciones auxiliares de validación de esquema, tipos y límites
+    // ========================================================================
+
+    // Verifica que el documento contenga todos los campos obligatorios.
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Verifica que el documento no incluya campos adicionales no autorizados.
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Valida que el valor sea una cadena dentro del rango de longitud [minLen, maxLen].
+    function isValidString(value, minLen, maxLen) {
+      return value is string &&
+             value.size() >= minLen &&
+             value.size() <= maxLen;
+    }
+
+    // Valida que el valor sea una cadena no vacía (sin contar espacios) de hasta maxLen caracteres.
+    function isNonEmptyString(value, maxLen) {
+      return isValidString(value, 1, maxLen) &&
+             value.trim().size() > 0;
+    }
+
+    // Valida el formato de mes YYYY-MM (exactamente 7 caracteres, meses 01 a 12).
+    function isValidMonth(value) {
+      return value is string &&
+             value.size() == 7 &&
+             value.matches('^\\d{4}-(0[1-9]|1[0-2])$');
+    }
+
+    // Valida que el valor sea numérico (int o float).
+    function isNumber(value) {
+      return value is int || value is float;
+    }
+
+    // Valida un monto estrictamente positivo: > 0 y <= 999999999.
+    function isValidPositiveAmount(value) {
+      return isNumber(value) &&
+             value > 0 &&
+             value <= 999999999;
+    }
+
+    // Valida un monto no negativo: >= 0 y <= 999999999.
+    function isValidNonNegativeAmount(value) {
+      return isNumber(value) &&
+             value >= 0 &&
+             value <= 999999999;
+    }
+
+    // Valida el timestamp de actualización como entero estrictamente positivo.
+    function isValidUpdatedAt(value) {
+      return value is int && value > 0;
+    }
+
+    // ========================================================================
+    // Validadores de dominio (aplicados tanto en create como en update)
+    // ========================================================================
+
+    // Valida la estructura completa de un presupuesto mensual.
+    function isValidBudget(data) {
+      let allowedFields = [
+        'month',
+        'category',
+        'limitAmount',
+        'notes',
+        'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, allowedFields) &&
+             isValidMonth(data.month) &&
+             isNonEmptyString(data.category, 60) &&
+             isValidPositiveAmount(data.limitAmount) &&
+             isValidString(data.notes, 0, 250) &&
+             isValidUpdatedAt(data.updatedAt);
+    }
+
+    // Valida la estructura completa de una meta de ahorro.
+    function isValidSavingsGoal(data) {
+      let allowedFields = [
+        'title',
+        'targetAmount',
+        'currentAmount',
+        'deadline',
+        'notes',
+        'updatedAt'
+      ];
+      return hasOnlyAllowedFields(data, allowedFields) &&
+             hasRequiredFields(data, allowedFields) &&
+             isNonEmptyString(data.title, 100) &&
+             isValidPositiveAmount(data.targetAmount) &&
+             isValidNonNegativeAmount(data.currentAmount) &&
+             isValidString(data.deadline, 0, 20) &&
+             isValidString(data.notes, 0, 250) &&
+             isValidUpdatedAt(data.updatedAt);
+    }
+
+    // ========================================================================
+    // Reglas por colección
+    // ========================================================================
+
+    // Presupuestos mensuales: acceso exclusivo del propietario con validación estricta.
+    match /users/{userId}/budgets/{budgetId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidBudget(request.resource.data);
+      allow update: if isOwner(userId) && isValidBudget(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    // Metas de ahorro: acceso exclusivo del propietario con validación estricta.
+    match /users/{userId}/savingsGoals/{goalId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidSavingsGoal(request.resource.data);
+      allow update: if isOwner(userId) && isValidSavingsGoal(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    // Denegación por defecto para cualquier otra ruta, documento o subcolección.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

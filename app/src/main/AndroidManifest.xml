@@ -70,6 +70,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Presupuestos mensuales y metas de ahorro (Cloud Firestore) -->
+        <activity
+            android:name=".ui.budgets.BudgetsGoalsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>

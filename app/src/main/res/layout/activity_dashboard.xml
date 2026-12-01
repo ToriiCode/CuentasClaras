@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:padding="16dp">
 
-        <!-- Cabecera con foto de perfil y saludo -->
+        <!-- Cabecera con foto de perfil circular y saludo -->
         <ImageView
             android:id="@+id/ivDashboardAvatar"
             android:layout_width="56dp"
@@ -46,7 +46,7 @@
             app:layout_constraintStart_toEndOf="@id/ivDashboardAvatar"
             app:layout_constraintTop_toBottomOf="@id/tvDashboardGreeting" />
 
-        <!-- Tarjeta de saldo y presupuesto -->
+        <!-- Tarjeta de saldo y avance de presupuesto mensual -->
         <androidx.cardview.widget.CardView
             android:id="@+id/cardBalance"
             android:layout_width="0dp"
@@ -165,7 +165,7 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- Botones principales de navegación -->
+        <!-- Botones de navegación entre módulos -->
         <LinearLayout
             android:id="@+id/llNavRow1"
             android:layout_width="0dp"
@@ -223,16 +223,96 @@
                 android:text="@string/btn_open_profile" />
         </LinearLayout>
 
+        <!-- TableLayout obligatorio: Resumen de gastos por categoría -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cardCategoryTable"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="@color/md_surface"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="3dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/llNavRow2">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Resumen de gastos por categoría"
+                    android:textColor="@color/md_on_surface"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TableLayout
+                    android:id="@+id/tableCategorySummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:stretchColumns="0,2">
+
+                    <TableRow
+                        android:background="@color/md_surface_variant"
+                        android:padding="6dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Categoría"
+                            android:textColor="@color/md_on_surface"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:paddingHorizontal="8dp"
+                            android:text="Cant."
+                            android:textColor="@color/md_on_surface"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="end"
+                            android:text="Total"
+                            android:textColor="@color/md_on_surface"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="end"
+                            android:paddingStart="8dp"
+                            android:text="%"
+                            android:textColor="@color/md_on_surface"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </TableRow>
+                </TableLayout>
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnQuickLogout"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="16dp"
             android:text="@string/logout"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/llNavRow2" />
+            app:layout_constraintTop_toBottomOf="@id/cardCategoryTable" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>
