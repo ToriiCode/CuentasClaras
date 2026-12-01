@@ -15,27 +15,36 @@ import com.cuentasclaras.app.data.remote.model.Budget;
 import com.cuentasclaras.app.data.repository.CloudFinanceRepository;
 import com.cuentasclaras.app.data.repository.ProfileRepository;
 import com.cuentasclaras.app.data.repository.TransactionRepository;
+import com.cuentasclaras.app.ui.common.ResourceState;
+import com.cuentasclaras.app.util.AppExecutors;
+import com.cuentasclaras.app.util.CsvExporter;
 import com.cuentasclaras.app.util.CurrencyFormatter;
+import com.cuentasclaras.app.util.MonthlySummaryCalculator;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * ViewModel del Dashboard principal (MVVM).
- * Integra datos locales (perfil + movimientos SQLite) con presupuestos mensuales en Firestore.
+ * Integra perfil local, movimientos SQLite, presupuestos Firestore y procesamiento asíncrono
+ * con ExecutorService (resumen mensual y exportación CSV sin bloquear la UI).
  */
 public class DashboardViewModel extends AndroidViewModel {
 
     private final TransactionRepository transactionRepository;
     private final ProfileRepository profileRepository;
     private final CloudFinanceRepository cloudRepository;
+    private final AppExecutors executors;
 
     private final MutableLiveData<UserProfile> userProfile = new MutableLiveData<>();
     private final MutableLiveData<List<Transaction>> transactions = new MutableLiveData<>(new ArrayList<>());
-    private final MutableLiveData<Double> totalIncome = new MutableLiveData<>(0.0);
-    private final MutableLiveData<Double> totalExpense = new MutableLiveData<>(0.0);
-    private final MutableLiveData<Double> balance = new MutableLiveData<>(0.0);
+    private final MutableLiveData<MonthlySummaryCalculator.MonthlySummary> monthlySummary =
+            new MutableLiveData<>();
     private final MutableLiveData<Double> monthlyBudgetLimit = new MutableLiveData<>(0.0);
+    private final MutableLiveData<ResourceState<String>> backgroundTaskState =
+            new MutableLiveData<>(ResourceState.idle());
+    private final MutableLiveData<File> exportedCsvFile = new MutableLiveData<>();
     private final MutableLiveData<String> errorMessage = new MutableLiveData<>();
 
     public DashboardViewModel(@NonNull Application application) {
@@ -43,6 +52,7 @@ public class DashboardViewModel extends AndroidViewModel {
         this.transactionRepository = new TransactionRepository(application);
         this.profileRepository = new ProfileRepository(application);
         this.cloudRepository = new CloudFinanceRepository();
+        this.executors = AppExecutors.getInstance();
     }
 
     public LiveData<UserProfile> getUserProfile() {
@@ -53,20 +63,20 @@ public class DashboardViewModel extends AndroidViewModel {
         return transactions;
     }
 
-    public LiveData<Double> getTotalIncome() {
-        return totalIncome;
-    }
-
-    public LiveData<Double> getTotalExpense() {
-        return totalExpense;
-    }
-
-    public LiveData<Double> getBalance() {
-        return balance;
+    public LiveData<MonthlySummaryCalculator.MonthlySummary> getMonthlySummary() {
+        return monthlySummary;
     }
 
     public LiveData<Double> getMonthlyBudgetLimit() {
         return monthlyBudgetLimit;
+    }
+
+    public LiveData<ResourceState<String>> getBackgroundTaskState() {
+        return backgroundTaskState;
+    }
+
+    public LiveData<File> getExportedCsvFile() {
+        return exportedCsvFile;
     }
 
     public LiveData<String> getErrorMessage() {
@@ -93,18 +103,7 @@ public class DashboardViewModel extends AndroidViewModel {
             @Override
             public void onSuccess(List<Transaction> list) {
                 transactions.setValue(list);
-                double income = 0.0;
-                double expense = 0.0;
-                for (Transaction tx : list) {
-                    if (tx.isExpense()) {
-                        expense += tx.getAmount();
-                    } else {
-                        income += tx.getAmount();
-                    }
-                }
-                totalIncome.setValue(income);
-                totalExpense.setValue(expense);
-                balance.setValue(income - expense);
+                computeSummaryAsync(list, false);
             }
 
             @Override
@@ -128,7 +127,71 @@ public class DashboardViewModel extends AndroidViewModel {
 
             @Override
             public void onError(String message) {
-                // Si está offline, mantenemos el último valor sin interrumpir el uso local SQLite
+                // Mantiene operación local offline si Firestore no está disponible
+            }
+        });
+    }
+
+    /**
+     * Lanza el cálculo del resumen mensual explícitamente en segundo plano con ProgressBar visible.
+     */
+    public void recalculateSummaryInBackground() {
+        List<Transaction> current = transactions.getValue();
+        computeSummaryAsync(current != null ? current : new ArrayList<>(), true);
+    }
+
+    private void computeSummaryAsync(List<Transaction> sourceList, boolean notifyUser) {
+        final List<Transaction> snapshot = new ArrayList<>(sourceList);
+        if (notifyUser) {
+            backgroundTaskState.setValue(ResourceState.loading());
+        }
+        executors.background().execute(() -> {
+            try {
+                MonthlySummaryCalculator.MonthlySummary summary =
+                        MonthlySummaryCalculator.calculate(snapshot);
+                executors.mainThread().execute(() -> {
+                    monthlySummary.setValue(summary);
+                    if (notifyUser) {
+                        backgroundTaskState.setValue(ResourceState.success(
+                                "SUMMARY_DONE",
+                                "Resumen mensual recalculado en segundo plano ("
+                                        + summary.getTransactionCount() + " movimientos)."));
+                    }
+                });
+            } catch (Exception e) {
+                executors.mainThread().execute(() ->
+                        backgroundTaskState.setValue(ResourceState.error(
+                                "Error al calcular resumen: " + e.getMessage())));
+            }
+        });
+    }
+
+    /**
+     * Exporta todos los movimientos locales a un archivo CSV en segundo plano usando ExecutorService.
+     */
+    public void exportCsvInBackground() {
+        List<Transaction> current = transactions.getValue();
+        if (current == null || current.isEmpty()) {
+            backgroundTaskState.setValue(ResourceState.error(
+                    "No hay movimientos registrados para exportar a CSV."));
+            return;
+        }
+        final List<Transaction> snapshot = new ArrayList<>(current);
+        backgroundTaskState.setValue(ResourceState.loading());
+
+        executors.background().execute(() -> {
+            try {
+                File csv = CsvExporter.exportTransactionsToCsv(getApplication(), snapshot);
+                executors.mainThread().execute(() -> {
+                    exportedCsvFile.setValue(csv);
+                    backgroundTaskState.setValue(ResourceState.success(
+                            "CSV_EXPORTED",
+                            "CSV exportado: " + csv.getName()));
+                });
+            } catch (Exception e) {
+                executors.mainThread().execute(() ->
+                        backgroundTaskState.setValue(ResourceState.error(
+                                "Error al exportar CSV: " + e.getMessage())));
             }
         });
     }
