@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Carpeta temporal de caché para fotos capturadas con la cámara -->
+    <cache-path
+        name="camera_cache"
+        path="camera/" />
+    <!-- Carpeta privada interna para reportes CSV exportados y compartibles -->
+    <files-path
+        name="exports"
+        path="exports/" />
+    <!-- Carpeta privada interna para fotos de perfil -->
+    <files-path
+        name="profile_images"
+        path="profile/" />
+</paths>

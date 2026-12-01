@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Categorías disponibles para el Spinner de movimientos y presupuestos -->
+    <string-array name="transaction_categories">
+        <item>Alimentación</item>
+        <item>Transporte</item>
+        <item>Vivienda</item>
+        <item>Salud</item>
+        <item>Ocio</item>
+        <item>Educación</item>
+        <item>Salario / Ingreso</item>
+        <item>Otros</item>
+    </string-array>
+
+    <string-array name="budget_categories">
+        <item>Presupuesto General</item>
+        <item>Alimentación</item>
+        <item>Transporte</item>
+        <item>Vivienda</item>
+        <item>Salud</item>
+        <item>Ocio</item>
+        <item>Educación</item>
+        <item>Otros</item>
+    </string-array>
+</resources>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cuentas Claras</string>
+    <string name="app_tagline">Finanzas personales claras y sin sorpresas</string>
+
+    <!-- Autenticación -->
+    <string name="login_title">Iniciar sesión</string>
+    <string name="register_title">Crear cuenta</string>
+    <string name="hint_email">Correo electrónico</string>
+    <string name="hint_password">Contraseña (mín. 6 caracteres)</string>
+    <string name="hint_confirm_password">Confirmar contraseña</string>
+    <string name="hint_full_name">Nombre completo</string>
+    <string name="btn_login">Ingresar</string>
+    <string name="btn_register">Registrarse</string>
+    <string name="toggle_to_register">¿No tienes cuenta? Regístrate aquí</string>
+    <string name="toggle_to_login">¿Ya tienes cuenta? Inicia sesión</string>
+    <string name="logout">Cerrar sesión</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_greeting">Hola, %1$s</string>
+    <string name="label_current_balance">Saldo actual</string>
+    <string name="label_income_total">Ingresos</string>
+    <string name="label_expense_total">Gastos</string>
+    <string name="label_monthly_budget">Avance presupuesto mensual</string>
+    <string name="btn_open_transactions">Gastos e Ingresos</string>
+    <string name="btn_open_budgets">Presupuestos y Metas</string>
+    <string name="btn_open_map">Mapa de Gastos</string>
+    <string name="btn_open_profile">Perfil y Ajustes</string>
+    <string name="btn_recalc_summary">Calcular resumen (2.º plano)</string>
+    <string name="btn_export_csv">Exportar CSV</string>
+    <string name="btn_share_summary">Compartir resumen</string>
+
+    <!-- Transacciones -->
+    <string name="title_transactions">Movimientos (SQLite)</string>
+    <string name="label_type_expense">Gasto</string>
+    <string name="label_type_income">Ingreso</string>
+    <string name="hint_amount">Monto (ej. 12500)</string>
+    <string name="hint_description">Descripción del movimiento</string>
+    <string name="label_category">Categoría</string>
+    <string name="label_recurring">Movimiento recurrente</string>
+    <string name="label_worth_it">¿Valió la pena? (Valoración)</string>
+    <string name="btn_capture_gps">Capturar ubicación GPS</string>
+    <string name="btn_save_transaction">Guardar movimiento</string>
+    <string name="btn_update_transaction">Actualizar movimiento</string>
+    <string name="btn_cancel_edit">Cancelar edición</string>
+
+    <!-- Presupuestos y Metas (Firestore) -->
+    <string name="title_budgets_goals">Presupuestos y Metas (Firestore)</string>
+    <string name="tab_budgets">Presupuestos</string>
+    <string name="tab_goals">Metas de Ahorro</string>
+
+    <!-- Mapa -->
+    <string name="title_expense_map">Mapa de Gastos (osmdroid)</string>
+    <string name="btn_my_location">Mi ubicación</string>
+    <string name="btn_open_external_maps">Abrir en Maps</string>
+
+    <!-- Perfil y Ajustes -->
+    <string name="title_profile_settings">Perfil y Ajustes</string>
+    <string name="btn_photo_camera">Cámara</string>
+    <string name="btn_photo_gallery">Galería</string>
+    <string name="btn_photo_delete">Eliminar foto</string>
+    <string name="label_auto_light_theme">Tema automático por sensor de luminosidad</string>
+    <string name="label_dark_mode_manual">Modo oscuro manual</string>
+    <string name="btn_send_email_support">Enviar reporte por correo</string>
+    <string name="btn_save_profile">Guardar perfil</string>
+
+    <!-- Validaciones y mensajes generales -->
+    <string name="error_required_field">Este campo es obligatorio</string>
+    <string name="error_invalid_email">Ingresa un correo electrónico válido</string>
+    <string name="error_short_password">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="error_password_mismatch">Las contraseñas no coinciden</string>
+    <string name="error_invalid_amount">Ingresa un monto numérico mayor a 0</string>
+    <string name="dialog_confirm_delete_title">Confirmar eliminación</string>
+    <string name="dialog_confirm_delete_message">¿Seguro que deseas eliminar este registro? Esta acción no se puede deshacer.</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_cancel">Cancelar</string>
+</resources>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Paleta principal (Tema Claro) - Identidad financiera moderna -->
+    <color name="md_primary">#0F766E</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_primary_container">#CCFBF1</color>
+    <color name="md_on_primary_container">#042F2E</color>
+
+    <color name="md_secondary">#1D4ED8</color>
+    <color name="md_on_secondary">#FFFFFF</color>
+    <color name="md_secondary_container">#DBEAFE</color>
+    <color name="md_on_secondary_container">#1E3A8A</color>
+
+    <color name="md_background">#F4F7F6</color>
+    <color name="md_surface">#FFFFFF</color>
+    <color name="md_surface_variant">#E7EEEC</color>
+    <color name="md_on_surface">#111827</color>
+    <color name="md_on_surface_variant">#4B5563</color>
+    <color name="md_outline">#CBD5E1</color>
+
+    <!-- Colores semánticos financieros -->
+    <color name="income_green">#15803D</color>
+    <color name="expense_red">#DC2626</color>
+    <color name="warning_amber">#D97706</color>
+    <color name="chart_text">#1F2937</color>
+
+    <!-- Paleta de categorías para gráficos -->
+    <color name="cat_food">#0F766E</color>
+    <color name="cat_transport">#2563EB</color>
+    <color name="cat_housing">#7C3AED</color>
+    <color name="cat_health">#DC2626</color>
+    <color name="cat_leisure">#EA580C</color>
+    <color name="cat_education">#0891B2</color>
+    <color name="cat_other">#64748B</color>
+</resources>
