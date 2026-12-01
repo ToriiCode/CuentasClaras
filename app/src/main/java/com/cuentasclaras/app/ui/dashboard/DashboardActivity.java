@@ -7,7 +7,6 @@ import android.view.Gravity;
 import android.widget.TableRow;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -17,6 +16,8 @@ import com.cuentasclaras.app.data.repository.AuthRepository;
 import com.cuentasclaras.app.databinding.ActivityDashboardBinding;
 import com.cuentasclaras.app.ui.auth.LoginActivity;
 import com.cuentasclaras.app.ui.budgets.BudgetsGoalsActivity;
+import com.cuentasclaras.app.ui.common.BaseSensorThemeActivity;
+import com.cuentasclaras.app.ui.map.ExpenseMapActivity;
 import com.cuentasclaras.app.ui.profile.ProfileSettingsActivity;
 import com.cuentasclaras.app.ui.transactions.TransactionsActivity;
 import com.cuentasclaras.app.util.CurrencyFormatter;
@@ -34,7 +35,7 @@ import java.util.Map;
  * Muestra la foto de perfil circular, saldo SQLite, avance del presupuesto Firestore (ProgressBar),
  * resumen por categoría en TableLayout y navegación mediante Intents explícitos con putExtra.
  */
-public class DashboardActivity extends AppCompatActivity {
+public class DashboardActivity extends BaseSensorThemeActivity {
 
     public static final String EXTRA_IS_NEW_USER = "extra_is_new_user";
 
@@ -237,10 +238,12 @@ public class DashboardActivity extends AppCompatActivity {
         binding.btnOpenProfile.setOnClickListener(v -> openProfileScreen());
         binding.ivDashboardAvatar.setOnClickListener(v -> openProfileScreen());
 
-        binding.btnOpenMap.setOnClickListener(v ->
-                Snackbar.make(binding.getRoot(),
-                        "Módulo de Mapa de Gastos (osmdroid) se habilitará en la Etapa 4.",
-                        Snackbar.LENGTH_SHORT).show());
+        // Intent explícito #4: Dashboard -> Mapa de gastos (osmdroid)
+        binding.btnOpenMap.setOnClickListener(v -> {
+            Intent intent = new Intent(this, ExpenseMapActivity.class);
+            intent.putExtra(ExpenseMapActivity.EXTRA_FOCUS_TITLE, "Mis gastos en el mapa");
+            startActivity(intent);
+        });
 
         binding.btnQuickLogout.setOnClickListener(v -> {
             authRepository.logout();

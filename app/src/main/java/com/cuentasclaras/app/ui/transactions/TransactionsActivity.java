@@ -1,14 +1,15 @@
 package com.cuentasclaras.app.ui.transactions;
 
+import android.Manifest;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -16,7 +17,10 @@ import com.cuentasclaras.app.R;
 import com.cuentasclaras.app.data.local.model.Transaction;
 import com.cuentasclaras.app.data.repository.AuthRepository;
 import com.cuentasclaras.app.databinding.ActivityTransactionsBinding;
+import com.cuentasclaras.app.ui.common.BaseSensorThemeActivity;
 import com.cuentasclaras.app.ui.common.ResourceState;
+import com.cuentasclaras.app.ui.map.ExpenseMapActivity;
+import com.cuentasclaras.app.util.LocationHelper;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -24,9 +28,10 @@ import java.util.Locale;
 
 /**
  * Pantalla de Gastos e Ingresos (SQLite local, 100% funcional sin conexión).
- * Incluye formulario con RadioButton, Spinner, CheckBox, RatingBar y RecyclerView CRUD.
+ * Incluye formulario con RadioButton, Spinner, CheckBox, RatingBar, captura GPS en runtime
+ * (FusedLocationProviderClient) y listado CRUD en RecyclerView.
  */
-public class TransactionsActivity extends AppCompatActivity {
+public class TransactionsActivity extends BaseSensorThemeActivity {
 
     public static final String EXTRA_FILTER_TYPE = "extra_filter_type";
     public static final String EXTRA_OPEN_FORM = "extra_open_form";
@@ -40,6 +45,7 @@ public class TransactionsActivity extends AppCompatActivity {
     private ActivityTransactionsBinding binding;
     private TransactionsViewModel viewModel;
     private TransactionAdapter adapter;
+    private LocationHelper locationHelper;
     private String currentUserId;
 
     private long editingTransactionId = -1L;
@@ -47,6 +53,19 @@ public class TransactionsActivity extends AppCompatActivity {
     private double capturedLat = 0.0;
     private double capturedLng = 0.0;
     private boolean hasCapturedLocation = false;
+
+    private final ActivityResultLauncher<String[]> locationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                Boolean fine = result.get(Manifest.permission.ACCESS_FINE_LOCATION);
+                Boolean coarse = result.get(Manifest.permission.ACCESS_COARSE_LOCATION);
+                if (Boolean.TRUE.equals(fine) || Boolean.TRUE.equals(coarse)) {
+                    captureCurrentGpsLocation();
+                } else {
+                    Snackbar.make(binding.getRoot(),
+                            "Permiso de ubicación denegado. Puedes guardar el movimiento sin coordenadas.",
+                            Snackbar.LENGTH_LONG).show();
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +79,7 @@ public class TransactionsActivity extends AppCompatActivity {
             return;
         }
         currentUserId = user.getUid();
+        locationHelper = new LocationHelper(this);
 
         if (savedInstanceState != null) {
             editingTransactionId = savedInstanceState.getLong(STATE_EDITING_ID, -1L);
@@ -120,7 +140,7 @@ public class TransactionsActivity extends AppCompatActivity {
 
             @Override
             public void onOpenOnMap(Transaction transaction) {
-                openExternalMapsForTransaction(transaction);
+                openTransactionOnInternalMap(transaction);
             }
         });
         binding.rvTransactions.setLayoutManager(new LinearLayoutManager(this));
@@ -159,10 +179,38 @@ public class TransactionsActivity extends AppCompatActivity {
 
         binding.btnCancelEdit.setOnClickListener(v -> resetForm());
 
-        binding.btnCaptureLocation.setOnClickListener(v ->
+        binding.btnCaptureLocation.setOnClickListener(v -> {
+            if (LocationHelper.hasLocationPermission(this)) {
+                captureCurrentGpsLocation();
+            } else {
+                locationPermissionLauncher.launch(new String[]{
+                        Manifest.permission.ACCESS_FINE_LOCATION,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                });
+            }
+        });
+    }
+
+    private void captureCurrentGpsLocation() {
+        binding.tvLocationStatus.setText("Obteniendo coordenadas GPS...");
+        locationHelper.fetchCurrentLocation(new LocationHelper.LocationCallback() {
+            @Override
+            public void onLocationResult(double latitude, double longitude) {
+                capturedLat = latitude;
+                capturedLng = longitude;
+                hasCapturedLocation = true;
+                updateLocationLabel();
                 Snackbar.make(binding.getRoot(),
-                        "La captura GPS en vivo se conectará en la Etapa 4.",
-                        Snackbar.LENGTH_SHORT).show());
+                        "Ubicación GPS capturada correctamente.",
+                        Snackbar.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onLocationError(@NonNull String errorMessage) {
+                updateLocationLabel();
+                Snackbar.make(binding.getRoot(), errorMessage, Snackbar.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void observeViewModel() {
@@ -264,18 +312,14 @@ public class TransactionsActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void openExternalMapsForTransaction(Transaction tx) {
-        try {
-            String uri = String.format(Locale.US, "geo:%f,%f?q=%f,%f(%s)",
-                    tx.getLatitude(), tx.getLongitude(),
-                    tx.getLatitude(), tx.getLongitude(),
-                    Uri.encode(tx.getDescription()));
-            Intent mapIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(uri));
-            startActivity(mapIntent);
-        } catch (Exception e) {
-            Snackbar.make(binding.getRoot(),
-                    "No se encontró una aplicación de mapas instalada.",
-                    Snackbar.LENGTH_LONG).show();
-        }
+    /**
+     * Intent explícito con putExtra para abrir el mapa osmdroid centrado en un gasto específico.
+     */
+    private void openTransactionOnInternalMap(Transaction tx) {
+        Intent intent = new Intent(this, ExpenseMapActivity.class);
+        intent.putExtra(ExpenseMapActivity.EXTRA_FOCUS_LAT, tx.getLatitude());
+        intent.putExtra(ExpenseMapActivity.EXTRA_FOCUS_LNG, tx.getLongitude());
+        intent.putExtra(ExpenseMapActivity.EXTRA_FOCUS_TITLE, tx.getDescription());
+        startActivity(intent);
     }
 }

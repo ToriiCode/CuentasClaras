@@ -14,7 +14,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
@@ -24,18 +23,22 @@ import com.cuentasclaras.app.data.local.ThemePreferences;
 import com.cuentasclaras.app.data.repository.AuthRepository;
 import com.cuentasclaras.app.databinding.ActivityProfileSettingsBinding;
 import com.cuentasclaras.app.ui.auth.LoginActivity;
+import com.cuentasclaras.app.ui.common.BaseSensorThemeActivity;
 import com.cuentasclaras.app.ui.common.ResourceState;
 import com.cuentasclaras.app.util.CurrencyFormatter;
 import com.cuentasclaras.app.util.ImageUtils;
+import com.cuentasclaras.app.util.LightSensorThemeManager;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseUser;
+
+import java.util.Locale;
 
 /**
  * Pantalla de Perfil y Ajustes.
  * Gestiona la foto de perfil (Cámara con FileProvider + permiso CAMERA, Galería/Photo Picker,
- * recorte circular, guardado interno y ruta en SQLite), tema claro/oscuro, correo y cierre de sesión.
+ * recorte circular, guardado interno y ruta en SQLite), sensor de luminosidad, correo y cierre de sesión.
  */
-public class ProfileSettingsActivity extends AppCompatActivity {
+public class ProfileSettingsActivity extends BaseSensorThemeActivity {
 
     public static final String EXTRA_USER_EMAIL = "extra_user_email";
     public static final String EXTRA_CURRENT_BALANCE = "extra_current_balance";
@@ -128,11 +131,35 @@ public class ProfileSettingsActivity extends AppCompatActivity {
     }
 
     private void setupThemeSwitches() {
+        boolean hasSensor = lightSensorThemeManager != null && lightSensorThemeManager.hasLightSensor();
         updatingSwitchesProgrammatically = true;
-        boolean autoEnabled = themePreferences.isAutoLightSensorEnabled();
-        binding.swAutoLightTheme.setChecked(autoEnabled);
+
+        if (!hasSensor) {
+            // Manejo seguro en dispositivos/emuladores sin sensor de luminosidad
+            themePreferences.setAutoLightSensorEnabled(false);
+            binding.swAutoLightTheme.setChecked(false);
+            binding.swAutoLightTheme.setEnabled(false);
+            binding.tvLightSensorStatus.setText(
+                    "Este dispositivo no cuenta con sensor de luminosidad (Sensor.TYPE_LIGHT). Usa el modo manual.");
+        } else {
+            boolean autoEnabled = themePreferences.isAutoLightSensorEnabled();
+            binding.swAutoLightTheme.setChecked(autoEnabled);
+            binding.swAutoLightTheme.setEnabled(true);
+            binding.tvLightSensorStatus.setText(String.format(Locale.getDefault(),
+                    "Sensor activo: oscuro < %.0f lx · claro > %.0f lx (histéresis anti-parpadeo).",
+                    LightSensorThemeManager.DARK_THRESHOLD_LUX,
+                    LightSensorThemeManager.LIGHT_THRESHOLD_LUX));
+
+            lightSensorThemeManager.setOnLuxReadingListener(lux -> runOnUiThread(() ->
+                    binding.tvLightSensorStatus.setText(String.format(Locale.getDefault(),
+                            "Luz ambiente: %.1f lx (oscuro < %.0f lx · claro > %.0f lx)",
+                            lux,
+                            LightSensorThemeManager.DARK_THRESHOLD_LUX,
+                            LightSensorThemeManager.LIGHT_THRESHOLD_LUX))));
+        }
+
         binding.swManualDarkMode.setChecked(themePreferences.isDarkModeManual());
-        binding.swManualDarkMode.setEnabled(!autoEnabled);
+        binding.swManualDarkMode.setEnabled(!binding.swAutoLightTheme.isChecked());
         updatingSwitchesProgrammatically = false;
 
         binding.swAutoLightTheme.setOnCheckedChangeListener((buttonView, isChecked) -> {
@@ -141,7 +168,14 @@ public class ProfileSettingsActivity extends AppCompatActivity {
             }
             themePreferences.setAutoLightSensorEnabled(isChecked);
             binding.swManualDarkMode.setEnabled(!isChecked);
-            if (!isChecked) {
+            if (isChecked) {
+                if (lightSensorThemeManager != null) {
+                    lightSensorThemeManager.start();
+                }
+            } else {
+                if (lightSensorThemeManager != null) {
+                    lightSensorThemeManager.stop();
+                }
                 themePreferences.applySavedManualThemeIfNeeded();
             }
             Snackbar.make(binding.getRoot(),

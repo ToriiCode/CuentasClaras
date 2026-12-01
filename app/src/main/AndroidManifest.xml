@@ -76,6 +76,11 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Mapa interactivo de gastos geolocalizados (osmdroid + GPS) -->
+        <activity
+            android:name=".ui.map.ExpenseMapActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

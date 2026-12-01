@@ -5,11 +5,11 @@ import android.os.Bundle;
 import android.view.View;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.cuentasclaras.app.R;
 import com.cuentasclaras.app.databinding.ActivityLoginBinding;
+import com.cuentasclaras.app.ui.common.BaseSensorThemeActivity;
 import com.cuentasclaras.app.ui.common.ResourceState;
 import com.cuentasclaras.app.ui.dashboard.DashboardActivity;
 import com.google.android.material.snackbar.Snackbar;
@@ -18,7 +18,7 @@ import com.google.android.material.snackbar.Snackbar;
  * Pantalla de autenticación que permite iniciar sesión o registrar una cuenta nueva
  * con correo electrónico y contraseña en Firebase Authentication.
  */
-public class LoginActivity extends AppCompatActivity {
+public class LoginActivity extends BaseSensorThemeActivity {
 
     private static final String STATE_REGISTER_MODE = "state_register_mode";
 

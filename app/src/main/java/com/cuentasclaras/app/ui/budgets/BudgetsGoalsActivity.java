@@ -5,7 +5,6 @@ import android.view.View;
 import android.widget.ArrayAdapter;
 
 import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
@@ -14,6 +13,7 @@ import com.cuentasclaras.app.data.remote.model.Budget;
 import com.cuentasclaras.app.data.remote.model.SavingsGoal;
 import com.cuentasclaras.app.data.repository.AuthRepository;
 import com.cuentasclaras.app.databinding.ActivityBudgetsGoalsBinding;
+import com.cuentasclaras.app.ui.common.BaseSensorThemeActivity;
 import com.cuentasclaras.app.ui.common.ResourceState;
 import com.cuentasclaras.app.util.CurrencyFormatter;
 import com.google.android.material.snackbar.Snackbar;
@@ -24,7 +24,7 @@ import com.google.firebase.auth.FirebaseUser;
  * Pantalla CRUD remoto con Cloud Firestore para Presupuestos Mensuales y Metas de Ahorro.
  * Valida antes de guardar, refresca el listado y solicita confirmación (AlertDialog) al eliminar.
  */
-public class BudgetsGoalsActivity extends AppCompatActivity {
+public class BudgetsGoalsActivity extends BaseSensorThemeActivity {
 
     public static final String EXTRA_CURRENT_MONTH = "extra_current_month";
     public static final String EXTRA_MONTH_EXPENSE_TOTAL = "extra_month_expense_total";
