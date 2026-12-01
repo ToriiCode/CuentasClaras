@@ -1,0 +1,5 @@
+Coloca aquí las 4 capturas de pantalla requeridas para el README.md:
+- 01_dashboard_claro.png
+- 02_dashboard_oscuro.png
+- 03_movimientos_firestore.png
+- 04_mapa_perfil.png
