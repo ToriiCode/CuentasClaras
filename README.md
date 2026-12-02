@@ -134,14 +134,12 @@ Para compilar versión **Release** firmada:
 
 ---
 
-## 8. Capturas de Pantalla (Espacio para 4 evidencias)
+## 8. Capturas de Pantalla (Evidencias en Dispositivo Real)
 
-Guarda tus capturas en `docs/capturas/` con los siguientes nombres para que se muestren automáticamente en GitHub:
-
-| 1. Login / Registro y Dashboard (Tema Claro) | 2. Dashboard (Tema Oscuro, Gráficos y TableLayout) |
+| 1. Dashboard (Saldo, Presupuesto y Gráfico Donut) | 2. Movimientos SQLite (Validaciones, RatingBar y GPS) |
 | :---: | :---: |
-| ![Captura 1 - Dashboard Claro](docs/capturas/01_dashboard_claro.png) | ![Captura 2 - Dashboard Oscuro](docs/capturas/02_dashboard_oscuro.png) |
+| <img src="docs/capturas/01_dashboard.jpg" width="260" alt="Dashboard Cuentas Claras"/> | <img src="docs/capturas/02_movimientos.jpg" width="260" alt="Movimientos SQLite"/> |
 
-| 3. Movimientos SQLite y Presupuestos Firestore | 4. Mapa de Gastos (osmdroid) y Perfil con Foto |
+| 3. Mapa de Gastos Geolocalizados (osmdroid + GPS) | 4. Perfil con Foto Circular y Sensor de Luminosidad |
 | :---: | :---: |
-| ![Captura 3 - CRUD SQLite y Firestore](docs/capturas/03_movimientos_firestore.png) | ![Captura 4 - Mapa y Perfil](docs/capturas/04_mapa_perfil.png) |
+| <img src="docs/capturas/03_mapa_gps.jpg" width="260" alt="Mapa osmdroid"/> | <img src="docs/capturas/04_perfil_sensor_luz.jpg" width="260" alt="Perfil y Sensor de Luz"/> |
