@@ -109,7 +109,7 @@ flowchart TD
 6. **GPS y Mapa**: captura ubicación GPS en un gasto y ábrelo en `ExpenseMapActivity` (`osmdroid`); pulsa **Mi ubicación** y **Abrir en Maps**.
 7. **Gráficos y Threads**: en `DashboardActivity`, alterna entre **Torta** y **Barras**, pulsa **Calcular resumen (2.º plano)** y **Exportar CSV** comprobando el `ProgressBar` sin congelar la UI.
 
-Ver reporte detallado en [`PRUEBAS.md`](./PRUEBAS.md) e [`INFORME_SOLUCION.md`](./INFORME_SOLUCION.md).
+Ver informe formal completo y tabla oficial de pruebas en [`docs/Informe_Solucion_Cuentas_Claras.pdf`](./docs/Informe_Solucion_Cuentas_Claras.pdf).
 
 ---
 
