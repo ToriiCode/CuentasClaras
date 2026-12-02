@@ -7,7 +7,10 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -19,12 +22,17 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.cuentasclaras.app.R;
+import com.cuentasclaras.app.data.local.BankDetectorPreferences;
 import com.cuentasclaras.app.data.local.ThemePreferences;
+import com.cuentasclaras.app.data.local.model.Transaction;
 import com.cuentasclaras.app.data.repository.AuthRepository;
+import com.cuentasclaras.app.data.repository.TransactionRepository;
 import com.cuentasclaras.app.databinding.ActivityProfileSettingsBinding;
 import com.cuentasclaras.app.ui.auth.LoginActivity;
 import com.cuentasclaras.app.ui.common.BaseSensorThemeActivity;
 import com.cuentasclaras.app.ui.common.ResourceState;
+import com.cuentasclaras.app.util.BankNotificationParser;
+import com.cuentasclaras.app.util.BankNotificationSimulator;
 import com.cuentasclaras.app.util.CurrencyFormatter;
 import com.cuentasclaras.app.util.ImageUtils;
 import com.cuentasclaras.app.util.InputValidator;
@@ -38,7 +46,8 @@ import java.util.Locale;
 /**
  * Pantalla de Perfil y Ajustes.
  * Gestiona la foto de perfil (Cámara con FileProvider + permiso CAMERA, Galería/Photo Picker,
- * recorte circular, guardado interno y ruta en SQLite), sensor de luminosidad, correo y cierre de sesión.
+ * recorte circular, guardado interno y ruta en SQLite), sensor de luminosidad, detector local
+ * de notificaciones bancarias (NotificationListenerService), correo y cierre de sesión.
  */
 public class ProfileSettingsActivity extends BaseSensorThemeActivity {
 
@@ -48,7 +57,10 @@ public class ProfileSettingsActivity extends BaseSensorThemeActivity {
     private ActivityProfileSettingsBinding binding;
     private ProfileViewModel viewModel;
     private ThemePreferences themePreferences;
+    private BankDetectorPreferences bankDetectorPreferences;
+    private TransactionRepository transactionRepository;
     private AuthRepository authRepository;
+    private FirebaseUser currentUser;
 
     private Uri pendingCameraUri;
     private double receivedBalance = 0.0;
@@ -56,7 +68,6 @@ public class ProfileSettingsActivity extends BaseSensorThemeActivity {
     private boolean updatingSwitchesProgrammatically = false;
     private boolean suppressLiveValidation = false;
 
-    // Launcher para solicitar permiso CAMERA en tiempo de ejecución
     private final ActivityResultLauncher<String> cameraPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
                 if (granted) {
@@ -67,6 +78,10 @@ public class ProfileSettingsActivity extends BaseSensorThemeActivity {
                             Snackbar.LENGTH_LONG).show();
                 }
             });
+
+    private final ActivityResultLauncher<String> postNotificationsPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted ->
+                    runRandomBankNotificationDemo());
 
     // Intent implícito #1: Tomar foto con cámara mediante FileProvider
     private final ActivityResultLauncher<Uri> takePictureLauncher =
@@ -107,16 +122,18 @@ public class ProfileSettingsActivity extends BaseSensorThemeActivity {
 
         authRepository = new AuthRepository();
         themePreferences = new ThemePreferences(this);
+        bankDetectorPreferences = new BankDetectorPreferences(this);
+        transactionRepository = new TransactionRepository(this);
 
-        FirebaseUser user = authRepository.getCurrentUser();
-        if (user == null) {
+        currentUser = authRepository.getCurrentUser();
+        if (currentUser == null) {
             finish();
             return;
         }
 
         receivedEmail = getIntent().getStringExtra(EXTRA_USER_EMAIL);
         if (receivedEmail == null || receivedEmail.isEmpty()) {
-            receivedEmail = user.getEmail() != null ? user.getEmail() : "";
+            receivedEmail = currentUser.getEmail() != null ? currentUser.getEmail() : "";
         }
         receivedBalance = getIntent().getDoubleExtra(EXTRA_CURRENT_BALANCE, 0.0);
 
@@ -127,10 +144,17 @@ public class ProfileSettingsActivity extends BaseSensorThemeActivity {
 
         viewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
         setupThemeSwitches();
+        setupBankDetectorSection();
         setupListeners();
         observeViewModel();
 
-        viewModel.loadProfile(user.getUid(), user.getDisplayName(), receivedEmail);
+        viewModel.loadProfile(currentUser.getUid(), currentUser.getDisplayName(), receivedEmail);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshBankDetectorUi();
     }
 
     private void setupThemeSwitches() {
@@ -138,7 +162,6 @@ public class ProfileSettingsActivity extends BaseSensorThemeActivity {
         updatingSwitchesProgrammatically = true;
 
         if (!hasSensor) {
-            // Manejo seguro en dispositivos/emuladores sin sensor de luminosidad
             themePreferences.setAutoLightSensorEnabled(false);
             binding.swAutoLightTheme.setChecked(false);
             binding.swAutoLightTheme.setEnabled(false);
@@ -197,6 +220,151 @@ public class ProfileSettingsActivity extends BaseSensorThemeActivity {
         });
     }
 
+    private void setupBankDetectorSection() {
+        refreshBankDetectorUi();
+
+        binding.swBankDetector.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (updatingSwitchesProgrammatically) {
+                return;
+            }
+            if (isChecked && !BankDetectorPreferences.isNotificationAccessGranted(this)) {
+                updatingSwitchesProgrammatically = true;
+                binding.swBankDetector.setChecked(false);
+                updatingSwitchesProgrammatically = false;
+
+                Snackbar.make(binding.getRoot(),
+                                "Primero concede el permiso oficial de lectura de notificaciones.",
+                                Snackbar.LENGTH_LONG)
+                        .setAction("Abrir Ajustes", v -> openNotificationAccessSettings())
+                        .show();
+                return;
+            }
+            bankDetectorPreferences.setDetectorEnabled(isChecked);
+            Snackbar.make(binding.getRoot(),
+                    isChecked ? "Detector automático de tarjetas activado (solo lectura local)."
+                            : "Detector automático desactivado.",
+                    Snackbar.LENGTH_SHORT).show();
+        });
+
+        binding.btnGrantNotificationAccess.setOnClickListener(v -> openNotificationAccessSettings());
+
+        binding.btnSimulateBankNotification.setOnClickListener(v -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                postNotificationsPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            } else {
+                runRandomBankNotificationDemo();
+            }
+        });
+    }
+
+    private void refreshBankDetectorUi() {
+        boolean granted = BankDetectorPreferences.isNotificationAccessGranted(this);
+        updatingSwitchesProgrammatically = true;
+        if (granted) {
+            binding.tvBankDetectorStatus.setText("Permiso concedido ✓ (Lectura activa)");
+            binding.swBankDetector.setChecked(bankDetectorPreferences.isDetectorEnabled());
+            binding.btnGrantNotificationAccess.setText("Administrar acceso a notificaciones");
+        } else {
+            bankDetectorPreferences.setDetectorEnabled(false);
+            binding.tvBankDetectorStatus.setText("Sin permiso de acceso a notificaciones");
+            binding.swBankDetector.setChecked(false);
+            binding.btnGrantNotificationAccess.setText("Dar permiso de lectura de notificaciones");
+        }
+        updatingSwitchesProgrammatically = false;
+
+        String lastDetected = bankDetectorPreferences.getLastDetectedSummary();
+        if (InputValidator.isNotBlank(lastDetected)) {
+            binding.tvLastDetectedBankTx.setText("Último detectado: " + lastDetected);
+        } else {
+            binding.tvLastDetectedBankTx.setText("Último movimiento detectado: ninguno aún");
+        }
+    }
+
+    private void openNotificationAccessSettings() {
+        try {
+            Intent intent = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
+            startActivity(intent);
+        } catch (Exception e) {
+            Snackbar.make(binding.getRoot(),
+                    "No se pudo abrir la pantalla de Acceso a Notificaciones.",
+                    Snackbar.LENGTH_LONG).show();
+        }
+    }
+
+    /**
+     * Genera una notificación bancaria aleatoria. Si el servicio NotificationListenerService
+     * está habilitado y el permiso de notificaciones está activo, la captura en vivo por el canal real;
+     * si no, ejecuta el mismo parser local y guarda el movimiento en SQLite para demostrarlo sin bloqueo.
+     */
+    private void runRandomBankNotificationDemo() {
+        BankNotificationSimulator.SimulatedNotification demo = BankNotificationSimulator.generateRandom();
+        boolean canPostNotif = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                == PackageManager.PERMISSION_GRANTED;
+
+        boolean realListenerReady = BankDetectorPreferences.isNotificationAccessGranted(this)
+                && bankDetectorPreferences.isDetectorEnabled()
+                && canPostNotif;
+
+        if (realListenerReady && BankNotificationSimulator.postSystemNotification(this, demo)) {
+            Snackbar.make(binding.getRoot(),
+                    "Notificación real enviada (" + demo.getTitle() + "): capturando automáticamente...",
+                    Snackbar.LENGTH_LONG).show();
+            new Handler(Looper.getMainLooper()).postDelayed(this::refreshBankDetectorUi, 750L);
+            return;
+        }
+
+        // Modo demostración directa (cuando aún no se concedió Acceso a Notificaciones)
+        if (canPostNotif) {
+            BankNotificationSimulator.postSystemNotification(this, demo);
+        }
+
+        BankNotificationParser.ParsedMovement parsed =
+                BankNotificationParser.parse(demo.getTitle(), demo.getBody());
+        if (parsed == null || currentUser == null) {
+            Snackbar.make(binding.getRoot(),
+                    "No se pudo interpretar la notificación de prueba.",
+                    Snackbar.LENGTH_SHORT).show();
+            return;
+        }
+
+        Transaction simulatedTx = new Transaction(
+                0L,
+                currentUser.getUid(),
+                parsed.getType(),
+                parsed.getAmount(),
+                parsed.getCategory(),
+                parsed.getDescription(),
+                System.currentTimeMillis(),
+                false,
+                4.0f,
+                0.0,
+                0.0,
+                false
+        );
+
+        transactionRepository.insert(simulatedTx, new TransactionRepository.DataCallback<Long>() {
+            @Override
+            public void onSuccess(Long id) {
+                String sign = simulatedTx.isExpense() ? "-" : "+";
+                String summary = sign + CurrencyFormatter.formatCurrency(simulatedTx.getAmount())
+                        + " · " + simulatedTx.getDescription();
+                bankDetectorPreferences.setLastDetectedSummary(summary);
+                refreshBankDetectorUi();
+                Snackbar.make(binding.getRoot(),
+                        "Detectado y guardado en SQLite: " + summary,
+                        Snackbar.LENGTH_LONG).show();
+            }
+
+            @Override
+            public void onError(String message) {
+                Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG).show();
+            }
+        });
+    }
+
     private void setupListeners() {
         binding.btnTakePhoto.setOnClickListener(v -> requestCameraOrCapture());
         binding.btnPickGallery.setOnClickListener(v -> launchGalleryPicker());
@@ -250,6 +418,7 @@ public class ProfileSettingsActivity extends BaseSensorThemeActivity {
             binding.etProfileName.setText(profile.getDisplayName());
             binding.tilProfileName.setError(null);
             suppressLiveValidation = false;
+
             Bitmap bitmap = ImageUtils.loadProfileBitmap(profile.getPhotoPath());
             if (bitmap != null) {
                 binding.ivProfileAvatar.setImageBitmap(bitmap);

@@ -233,6 +233,110 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
+        <!-- Tarjeta de Detector de Tarjetas y Bancos (NotificationListenerService solo lectura) -->
+        <androidx.cardview.widget.CardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="16dp"
+            app:cardBackgroundColor="@color/md_surface"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="3dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="Detector de tarjetas"
+                        android:src="@drawable/ic_credit_card" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="Detector de Tarjetas y Bancos"
+                        android:textColor="@color/md_on_surface"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Solo lectura local de notificaciones bancarias (BancoEstado, Santander, BCI, MACH, Chile, Falabella, Tenpo, Mercado Pago, Wallet). Nunca pide claves."
+                    android:textColor="@color/md_on_surface_variant"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvBankDetectorStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_pill_primary"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp"
+                    android:text="Estado: verificando permiso..."
+                    android:textColor="@color/md_on_primary_container"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/swBankDetector"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Registrar compras y abonos automáticamente"
+                    android:textColor="@color/md_on_surface" />
+
+                <TextView
+                    android:id="@+id/tvLastDetectedBankTx"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_segmented_container"
+                    android:padding="10dp"
+                    android:text="Último movimiento detectado: ninguno aún"
+                    android:textColor="@color/md_on_surface_variant"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGrantNotificationAccess"
+                    style="@style/Widget.CuentasClaras.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="12dp"
+                    android:text="Dar permiso de lectura de notificaciones"
+                    android:textColor="@color/md_on_surface"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSimulateBankNotification"
+                    style="@style/Widget.CuentasClaras.Button.Tonal"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:text="Simular notificación bancaria aleatoria"
+                    android:textSize="13sp"
+                    app:icon="@drawable/ic_credit_card"
+                    app:iconGravity="textStart"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/md_on_primary_container" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
         <!-- Tarjeta de soporte y sesión -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"

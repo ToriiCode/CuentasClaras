@@ -5,10 +5,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-    <!-- Permisos de cámara y ubicación (solicitados en tiempo de ejecución) -->
+    <!-- Permisos de cámara, ubicación y notificaciones (solicitados en tiempo de ejecución) -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Declaramos la cámara y GPS como opcionales para no bloquear dispositivos sin hardware -->
     <uses-feature
@@ -80,6 +81,17 @@
         <activity
             android:name=".ui.map.ExpenseMapActivity"
             android:exported="false" />
+
+        <!-- Servicio oficial de Android para leer notificaciones bancarias (solo con permiso del usuario) -->
+        <service
+            android:name=".data.service.BankNotificationListenerService"
+            android:exported="false"
+            android:label="Detector bancario Cuentas Claras"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
 
     </application>
 
