@@ -85,11 +85,13 @@
                     </RadioGroup>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilAmount"
                         style="@style/Widget.CuentasClaras.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:hint="@string/hint_amount"
+                        app:errorEnabled="true"
                         app:prefixText="$ ">
 
                         <com.google.android.material.textfield.TextInputEditText
@@ -103,11 +105,13 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/tilDescription"
                         style="@style/Widget.CuentasClaras.TextInputLayout"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:hint="@string/hint_description">
+                        android:layout_marginTop="4dp"
+                        android:hint="@string/hint_description"
+                        app:errorEnabled="true">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etDescription"

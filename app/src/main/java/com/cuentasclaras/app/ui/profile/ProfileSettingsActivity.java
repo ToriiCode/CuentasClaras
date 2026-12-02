@@ -27,7 +27,9 @@ import com.cuentasclaras.app.ui.common.BaseSensorThemeActivity;
 import com.cuentasclaras.app.ui.common.ResourceState;
 import com.cuentasclaras.app.util.CurrencyFormatter;
 import com.cuentasclaras.app.util.ImageUtils;
+import com.cuentasclaras.app.util.InputValidator;
 import com.cuentasclaras.app.util.LightSensorThemeManager;
+import com.cuentasclaras.app.util.LiveValidationWatcher;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -52,6 +54,7 @@ public class ProfileSettingsActivity extends BaseSensorThemeActivity {
     private double receivedBalance = 0.0;
     private String receivedEmail = "";
     private boolean updatingSwitchesProgrammatically = false;
+    private boolean suppressLiveValidation = false;
 
     // Launcher para solicitar permiso CAMERA en tiempo de ejecución
     private final ActivityResultLauncher<String> cameraPermissionLauncher =
@@ -199,9 +202,18 @@ public class ProfileSettingsActivity extends BaseSensorThemeActivity {
         binding.btnPickGallery.setOnClickListener(v -> launchGalleryPicker());
         binding.btnDeletePhoto.setOnClickListener(v -> confirmDeletePhoto());
 
+        binding.etProfileName.addTextChangedListener(new LiveValidationWatcher(text -> {
+            if (!suppressLiveValidation) {
+                validateProfileNameField(text);
+            }
+        }));
+
         binding.btnSaveProfile.setOnClickListener(v -> {
             String name = binding.etProfileName.getText() != null
                     ? binding.etProfileName.getText().toString() : "";
+            if (!validateProfileNameField(name)) {
+                return;
+            }
             viewModel.saveDisplayName(name);
         });
 
@@ -216,12 +228,28 @@ public class ProfileSettingsActivity extends BaseSensorThemeActivity {
         });
     }
 
+    private boolean validateProfileNameField(String name) {
+        if (!InputValidator.isNotBlank(name)) {
+            binding.tilProfileName.setError("Campo obligatorio");
+            return false;
+        }
+        if (name.trim().length() < 2) {
+            binding.tilProfileName.setError("Ingresa al menos 2 caracteres");
+            return false;
+        }
+        binding.tilProfileName.setError(null);
+        return true;
+    }
+
     private void observeViewModel() {
         viewModel.getProfile().observe(this, profile -> {
             if (profile == null) {
                 return;
             }
+            suppressLiveValidation = true;
             binding.etProfileName.setText(profile.getDisplayName());
+            binding.tilProfileName.setError(null);
+            suppressLiveValidation = false;
             Bitmap bitmap = ImageUtils.loadProfileBitmap(profile.getPhotoPath());
             if (bitmap != null) {
                 binding.ivProfileAvatar.setImageBitmap(bitmap);

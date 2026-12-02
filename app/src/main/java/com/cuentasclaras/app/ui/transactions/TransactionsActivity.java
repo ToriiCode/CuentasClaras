@@ -20,6 +20,8 @@ import com.cuentasclaras.app.databinding.ActivityTransactionsBinding;
 import com.cuentasclaras.app.ui.common.BaseSensorThemeActivity;
 import com.cuentasclaras.app.ui.common.ResourceState;
 import com.cuentasclaras.app.ui.map.ExpenseMapActivity;
+import com.cuentasclaras.app.util.InputValidator;
+import com.cuentasclaras.app.util.LiveValidationWatcher;
 import com.cuentasclaras.app.util.LocationHelper;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseUser;
@@ -53,6 +55,7 @@ public class TransactionsActivity extends BaseSensorThemeActivity {
     private double capturedLat = 0.0;
     private double capturedLng = 0.0;
     private boolean hasCapturedLocation = false;
+    private boolean suppressLiveValidation = false;
 
     private final ActivityResultLauncher<String[]> locationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
@@ -91,6 +94,7 @@ public class TransactionsActivity extends BaseSensorThemeActivity {
 
         setupToolbar();
         setupRecyclerView();
+        setupLiveValidation();
         setupListeners();
         applyIntentExtras();
 
@@ -147,6 +151,45 @@ public class TransactionsActivity extends BaseSensorThemeActivity {
         binding.rvTransactions.setAdapter(adapter);
     }
 
+    private void setupLiveValidation() {
+        binding.etAmount.addTextChangedListener(new LiveValidationWatcher(text -> {
+            if (!suppressLiveValidation) {
+                validateAmountField(text);
+            }
+        }));
+        binding.etDescription.addTextChangedListener(new LiveValidationWatcher(text -> {
+            if (!suppressLiveValidation) {
+                validateDescriptionField(text);
+            }
+        }));
+    }
+
+    private boolean validateAmountField(String rawAmount) {
+        if (!InputValidator.isNotBlank(rawAmount)) {
+            binding.tilAmount.setError("Campo obligatorio");
+            return false;
+        }
+        if (InputValidator.parsePositiveAmount(rawAmount) <= 0) {
+            binding.tilAmount.setError("Ingresa un monto numérico mayor a 0");
+            return false;
+        }
+        binding.tilAmount.setError(null);
+        return true;
+    }
+
+    private boolean validateDescriptionField(String description) {
+        if (!InputValidator.isNotBlank(description)) {
+            binding.tilDescription.setError("Campo obligatorio");
+            return false;
+        }
+        if (description.trim().length() < 2) {
+            binding.tilDescription.setError("Escribe al menos 2 caracteres");
+            return false;
+        }
+        binding.tilDescription.setError(null);
+        return true;
+    }
+
     private void setupListeners() {
         binding.btnSaveTransaction.setOnClickListener(v -> {
             String type = binding.rbExpense.isChecked()
@@ -156,6 +199,13 @@ public class TransactionsActivity extends BaseSensorThemeActivity {
                     ? binding.etAmount.getText().toString() : "";
             String description = binding.etDescription.getText() != null
                     ? binding.etDescription.getText().toString() : "";
+
+            boolean amountOk = validateAmountField(rawAmount);
+            boolean descOk = validateDescriptionField(description);
+            if (!amountOk || !descOk) {
+                return;
+            }
+
             String category = binding.spCategory.getSelectedItem() != null
                     ? binding.spCategory.getSelectedItem().toString() : "Otros";
             boolean recurring = binding.cbRecurring.isChecked();
@@ -241,6 +291,7 @@ public class TransactionsActivity extends BaseSensorThemeActivity {
     }
 
     private void populateFormForEdit(Transaction tx) {
+        suppressLiveValidation = true;
         editingTransactionId = tx.getId();
         editingDateMillis = tx.getDateMillis();
         binding.tvFormHeader.setText("Editar movimiento #" + tx.getId());
@@ -251,6 +302,8 @@ public class TransactionsActivity extends BaseSensorThemeActivity {
         }
         binding.etAmount.setText(String.valueOf(tx.getAmount()));
         binding.etDescription.setText(tx.getDescription());
+        binding.tilAmount.setError(null);
+        binding.tilDescription.setError(null);
         selectCategoryInSpinner(tx.getCategory());
         binding.cbRecurring.setChecked(tx.isRecurring());
         binding.rbWorthIt.setRating(tx.getWorthItRating());
@@ -262,6 +315,7 @@ public class TransactionsActivity extends BaseSensorThemeActivity {
 
         binding.btnSaveTransaction.setText(R.string.btn_update_transaction);
         binding.btnCancelEdit.setVisibility(View.VISIBLE);
+        suppressLiveValidation = false;
     }
 
     private void selectCategoryInSpinner(String category) {
@@ -276,12 +330,15 @@ public class TransactionsActivity extends BaseSensorThemeActivity {
     }
 
     private void resetForm() {
+        suppressLiveValidation = true;
         editingTransactionId = -1L;
         editingDateMillis = 0L;
-        binding.tvFormHeader.setText("Nuevo movimiento");
+        binding.tvFormHeader.setText("Registrar movimiento");
         binding.rbExpense.setChecked(true);
         binding.etAmount.setText("");
         binding.etDescription.setText("");
+        binding.tilAmount.setError(null);
+        binding.tilDescription.setError(null);
         binding.spCategory.setSelection(0);
         binding.cbRecurring.setChecked(false);
         binding.rbWorthIt.setRating(4f);
@@ -291,6 +348,7 @@ public class TransactionsActivity extends BaseSensorThemeActivity {
         updateLocationLabel();
         binding.btnSaveTransaction.setText(R.string.btn_save_transaction);
         binding.btnCancelEdit.setVisibility(View.GONE);
+        suppressLiveValidation = false;
     }
 
     private void updateLocationLabel() {

@@ -12,11 +12,13 @@ import com.cuentasclaras.app.databinding.ActivityLoginBinding;
 import com.cuentasclaras.app.ui.common.BaseSensorThemeActivity;
 import com.cuentasclaras.app.ui.common.ResourceState;
 import com.cuentasclaras.app.ui.dashboard.DashboardActivity;
+import com.cuentasclaras.app.util.InputValidator;
+import com.cuentasclaras.app.util.LiveValidationWatcher;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
  * Pantalla de autenticación que permite iniciar sesión o registrar una cuenta nueva
- * con correo electrónico y contraseña en Firebase Authentication.
+ * con validación en tiempo real mientras el usuario escribe en cada campo.
  */
 public class LoginActivity extends BaseSensorThemeActivity {
 
@@ -32,13 +34,13 @@ public class LoginActivity extends BaseSensorThemeActivity {
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        // Restauramos el modo login/registro si hubo rotación de pantalla
         if (savedInstanceState != null) {
             isRegisterMode = savedInstanceState.getBoolean(STATE_REGISTER_MODE, false);
         }
 
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
         updateModeUi();
+        setupLiveValidation();
         setupListeners();
         observeViewModel();
     }
@@ -49,6 +51,85 @@ public class LoginActivity extends BaseSensorThemeActivity {
         outState.putBoolean(STATE_REGISTER_MODE, isRegisterMode);
     }
 
+    /**
+     * Activa validaciones instantáneas en cada TextInputLayout mientras el usuario escribe.
+     */
+    private void setupLiveValidation() {
+        binding.etFullName.addTextChangedListener(new LiveValidationWatcher(text -> {
+            if (isRegisterMode) {
+                validateFullNameField(text);
+            }
+        }));
+
+        binding.etEmail.addTextChangedListener(new LiveValidationWatcher(this::validateEmailField));
+
+        binding.etPassword.addTextChangedListener(new LiveValidationWatcher(text -> {
+            validatePasswordField(text);
+            if (isRegisterMode && !getTextSafe(binding.etConfirmPassword.getText()).isEmpty()) {
+                validateConfirmPasswordField(text, getTextSafe(binding.etConfirmPassword.getText()));
+            }
+        }));
+
+        binding.etConfirmPassword.addTextChangedListener(new LiveValidationWatcher(text -> {
+            if (isRegisterMode) {
+                validateConfirmPasswordField(getTextSafe(binding.etPassword.getText()), text);
+            }
+        }));
+    }
+
+    private boolean validateFullNameField(String fullName) {
+        if (!InputValidator.isNotBlank(fullName)) {
+            binding.tilFullName.setError("Campo obligatorio");
+            return false;
+        }
+        if (fullName.trim().length() < 2) {
+            binding.tilFullName.setError("Ingresa al menos 2 caracteres");
+            return false;
+        }
+        binding.tilFullName.setError(null);
+        return true;
+    }
+
+    private boolean validateEmailField(String email) {
+        if (!InputValidator.isNotBlank(email)) {
+            binding.tilEmail.setError("Campo obligatorio");
+            return false;
+        }
+        if (!InputValidator.isValidEmail(email)) {
+            binding.tilEmail.setError("Formato inválido (ej. nombre@correo.cl)");
+            return false;
+        }
+        binding.tilEmail.setError(null);
+        return true;
+    }
+
+    private boolean validatePasswordField(String password) {
+        if (password == null || password.isEmpty()) {
+            binding.tilPassword.setError("Campo obligatorio");
+            return false;
+        }
+        if (!InputValidator.isValidPassword(password)) {
+            int remaining = 6 - password.length();
+            binding.tilPassword.setError("Mínimo 6 caracteres (faltan " + remaining + ")");
+            return false;
+        }
+        binding.tilPassword.setError(null);
+        return true;
+    }
+
+    private boolean validateConfirmPasswordField(String password, String confirmPassword) {
+        if (confirmPassword == null || confirmPassword.isEmpty()) {
+            binding.tilConfirmPassword.setError("Campo obligatorio");
+            return false;
+        }
+        if (!InputValidator.passwordsMatch(password, confirmPassword)) {
+            binding.tilConfirmPassword.setError("Las contraseñas no coinciden");
+            return false;
+        }
+        binding.tilConfirmPassword.setError(null);
+        return true;
+    }
+
     private void setupListeners() {
         binding.btnToggleMode.setOnClickListener(v -> {
             isRegisterMode = !isRegisterMode;
@@ -57,15 +138,25 @@ public class LoginActivity extends BaseSensorThemeActivity {
         });
 
         binding.btnSubmitAuth.setOnClickListener(v -> {
-            clearErrors();
             String email = getTextSafe(binding.etEmail.getText());
             String password = getTextSafe(binding.etPassword.getText());
+
+            boolean emailOk = validateEmailField(email);
+            boolean passOk = validatePasswordField(password);
 
             if (isRegisterMode) {
                 String fullName = getTextSafe(binding.etFullName.getText());
                 String confirmPassword = getTextSafe(binding.etConfirmPassword.getText());
+                boolean nameOk = validateFullNameField(fullName);
+                boolean confirmOk = validateConfirmPasswordField(password, confirmPassword);
+                if (!nameOk || !emailOk || !passOk || !confirmOk) {
+                    return;
+                }
                 viewModel.register(fullName, email, password, confirmPassword);
             } else {
+                if (!emailOk || !passOk) {
+                    return;
+                }
                 viewModel.login(email, password);
             }
         });
@@ -80,7 +171,6 @@ public class LoginActivity extends BaseSensorThemeActivity {
                 setLoading(true);
             } else if (state.getStatus() == ResourceState.Status.SUCCESS) {
                 setLoading(false);
-                // Navegamos al Dashboard usando Intent explícito con putExtra
                 Intent intent = new Intent(LoginActivity.this, DashboardActivity.class);
                 intent.putExtra(DashboardActivity.EXTRA_IS_NEW_USER, isRegisterMode);
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

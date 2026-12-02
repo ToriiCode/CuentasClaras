@@ -110,11 +110,13 @@
                             android:textStyle="bold" />
 
                         <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilBudgetMonth"
                             style="@style/Widget.CuentasClaras.TextInputLayout"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:hint="Mes (AAAA-MM, ej. 2026-12)">
+                            android:hint="Mes (AAAA-MM, ej. 2026-12)"
+                            app:errorEnabled="true">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etBudgetMonth"
@@ -127,7 +129,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="6dp"
                             android:text="Categoría"
                             android:textColor="@color/md_on_surface_variant"
                             android:textSize="12sp"
@@ -148,11 +150,13 @@
                         </FrameLayout>
 
                         <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilBudgetLimit"
                             style="@style/Widget.CuentasClaras.TextInputLayout"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
                             android:hint="Límite mensual"
+                            app:errorEnabled="true"
                             app:prefixText="$ ">
 
                             <com.google.android.material.textfield.TextInputEditText
@@ -257,11 +261,13 @@
                             android:textStyle="bold" />
 
                         <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilGoalTitle"
                             style="@style/Widget.CuentasClaras.TextInputLayout"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:hint="Nombre de la meta (ej. Fondo de emergencia)">
+                            android:hint="Nombre de la meta (ej. Fondo de emergencia)"
+                            app:errorEnabled="true">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etGoalTitle"
@@ -272,11 +278,13 @@
                         </com.google.android.material.textfield.TextInputLayout>
 
                         <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilGoalTarget"
                             style="@style/Widget.CuentasClaras.TextInputLayout"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
+                            android:layout_marginTop="4dp"
                             android:hint="Monto objetivo"
+                            app:errorEnabled="true"
                             app:prefixText="$ ">
 
                             <com.google.android.material.textfield.TextInputEditText
@@ -288,11 +296,13 @@
                         </com.google.android.material.textfield.TextInputLayout>
 
                         <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilGoalCurrent"
                             style="@style/Widget.CuentasClaras.TextInputLayout"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
+                            android:layout_marginTop="4dp"
                             android:hint="Monto ahorrado actual"
+                            app:errorEnabled="true"
                             app:prefixText="$ ">
 
                             <com.google.android.material.textfield.TextInputEditText
