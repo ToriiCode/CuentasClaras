@@ -10,25 +10,35 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingBottom="28dp">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbarProfile"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/md_surface"
-            app:navigationIcon="@android:drawable/ic_menu_revert"
+            android:background="@color/hero_start"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="#FFFFFF"
             app:title="@string/title_profile_settings"
-            app:titleTextColor="@color/md_on_surface" />
+            app:titleTextColor="#FFFFFF" />
 
-        <!-- Tarjeta de foto de perfil y datos locales (SQLite) -->
+        <!-- Banner degradado con avatar centrado -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="130dp"
+            android:background="@drawable/bg_header_curved"
+            android:gravity="center_horizontal"
+            android:orientation="vertical" />
+
+        <!-- Tarjeta flotante de perfil y foto circular -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="-96dp"
             app:cardBackgroundColor="@color/md_surface"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="3dp">
+            app:cardCornerRadius="22dp"
+            app:cardElevation="6dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -37,51 +47,26 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <ImageView
-                    android:id="@+id/ivProfileAvatar"
-                    android:layout_width="112dp"
-                    android:layout_height="112dp"
-                    android:contentDescription="Foto de perfil"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/ic_avatar_placeholder" />
+                <FrameLayout
+                    android:layout_width="116dp"
+                    android:layout_height="116dp"
+                    android:background="@drawable/bg_avatar_ring"
+                    android:padding="4dp">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnTakePhoto"
-                        style="@style/Widget.Material3.Button.TonalButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
-                        android:text="@string/btn_photo_camera" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnPickGallery"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:text="@string/btn_photo_gallery" />
-                </LinearLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnDeletePhoto"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/btn_photo_delete"
-                    android:textColor="@color/expense_red" />
+                    <ImageView
+                        android:id="@+id/ivProfileAvatar"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="Foto de perfil"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_avatar_placeholder" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/tvProfileEmail"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="10dp"
                     android:textColor="@color/md_on_surface_variant"
                     android:textSize="13sp" />
 
@@ -89,16 +74,69 @@
                     android:id="@+id/tvProfileBalanceSummary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textColor="@color/md_primary"
-                    android:textSize="14sp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_pill_primary"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="5dp"
+                    android:textColor="@color/md_on_primary_container"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTakePhoto"
+                        style="@style/Widget.CuentasClaras.Button.Tonal"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:minHeight="42dp"
+                        android:text="@string/btn_photo_camera"
+                        android:textSize="13sp"
+                        app:icon="@drawable/ic_camera"
+                        app:iconGravity="textStart"
+                        app:iconSize="16dp"
+                        app:iconTint="@color/md_on_primary_container" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPickGallery"
+                        style="@style/Widget.CuentasClaras.Button.Outlined"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:minHeight="42dp"
+                        android:text="@string/btn_photo_gallery"
+                        android:textColor="@color/md_on_surface"
+                        android:textSize="13sp"
+                        app:icon="@drawable/ic_gallery"
+                        app:iconGravity="textStart"
+                        app:iconSize="16dp"
+                        app:iconTint="@color/md_primary" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDeletePhoto"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/btn_photo_delete"
+                    android:textAllCaps="false"
+                    android:textColor="@color/expense_red"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.CuentasClaras.TextInputLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
                     android:hint="@string/hint_full_name">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -118,9 +156,10 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSaveProfile"
+                    style="@style/Widget.CuentasClaras.Button.Primary"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="14dp"
                     android:text="@string/btn_save_profile" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
@@ -129,30 +168,45 @@
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="16dp"
             app:cardBackgroundColor="@color/md_surface"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="20dp"
             app:cardElevation="3dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="18dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Apariencia y Sensor de Luminosidad"
-                    android:textColor="@color/md_on_surface"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="Sensor de luminosidad"
+                        android:src="@drawable/ic_sun_sensor" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="Apariencia y Sensor de Luz"
+                        android:textColor="@color/md_on_surface"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <com.google.android.material.switchmaterial.SwitchMaterial
                     android:id="@+id/swAutoLightTheme"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="10dp"
                     android:text="@string/label_auto_light_theme"
                     android:textColor="@color/md_on_surface" />
 
@@ -160,6 +214,9 @@
                     android:id="@+id/tvLightSensorStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_segmented_container"
+                    android:padding="10dp"
                     android:text="Cambia entre claro y oscuro según la luz ambiente (con histéresis)."
                     android:textColor="@color/md_on_surface_variant"
                     android:textSize="12sp" />
@@ -174,28 +231,33 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- Tarjeta de soporte (Intent implícito correo) y cierre de sesión -->
+        <!-- Tarjeta de soporte y sesión -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="16dp"
             app:cardBackgroundColor="@color/md_surface"
-            app:cardCornerRadius="16dp"
+            app:cardCornerRadius="20dp"
             app:cardElevation="3dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:padding="18dp">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnSendEmail"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.CuentasClaras.Button.Outlined"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/btn_send_email_support" />
+                    android:layout_height="50dp"
+                    android:text="@string/btn_send_email_support"
+                    android:textColor="@color/md_on_surface"
+                    app:icon="@drawable/ic_mail"
+                    app:iconGravity="textStart"
+                    app:iconSize="18dp"
+                    app:iconTint="@color/md_primary" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnLogoutProfile"
@@ -204,7 +266,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/logout"
-                    android:textColor="@color/expense_red" />
+                    android:textAllCaps="false"
+                    android:textColor="@color/expense_red"
+                    app:icon="@drawable/ic_logout"
+                    app:iconGravity="textStart"
+                    app:iconSize="18dp"
+                    app:iconTint="@color/expense_red" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 

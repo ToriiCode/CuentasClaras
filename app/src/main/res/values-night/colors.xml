@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Paleta principal (Tema Oscuro) -->
+    <!-- Paleta Fintech Premium (Tema Oscuro: Obsidian & Luminous Teal) -->
     <color name="md_primary">#2DD4BF</color>
+    <color name="md_primary_dark">#042F2E</color>
+    <color name="md_primary_light">#5EEAD4</color>
     <color name="md_on_primary">#042F2E</color>
-    <color name="md_primary_container">#115E59</color>
+    <color name="md_primary_container">#134E4A</color>
     <color name="md_on_primary_container">#CCFBF1</color>
 
     <color name="md_secondary">#60A5FA</color>
@@ -11,16 +13,30 @@
     <color name="md_secondary_container">#1E3A8A</color>
     <color name="md_on_secondary_container">#DBEAFE</color>
 
-    <color name="md_background">#0F172A</color>
-    <color name="md_surface">#1E293B</color>
-    <color name="md_surface_variant">#334155</color>
+    <color name="md_background">#090E1A</color>
+    <color name="md_surface">#111827</color>
+    <color name="md_surface_elevated">#1A2438</color>
+    <color name="md_surface_variant">#1F2937</color>
     <color name="md_on_surface">#F8FAFC</color>
-    <color name="md_on_surface_variant">#CBD5E1</color>
-    <color name="md_outline">#475569</color>
+    <color name="md_on_surface_variant">#94A3B8</color>
+    <color name="md_outline">#334155</color>
+    <color name="card_stroke">#243247</color>
 
-    <!-- Colores semánticos financieros adaptados a fondo oscuro -->
-    <color name="income_green">#4ADE80</color>
-    <color name="expense_red">#F87171</color>
+    <!-- Colores semánticos financieros adaptados a Obsidian -->
+    <color name="income_green">#34D399</color>
+    <color name="income_green_soft">#064E3B</color>
+    <color name="expense_red">#FB7185</color>
+    <color name="expense_red_soft">#4C1D24</color>
     <color name="warning_amber">#FBBF24</color>
+    <color name="star_gold">#FBBF24</color>
     <color name="chart_text">#F1F5F9</color>
+
+    <!-- Degradados Hero en modo oscuro -->
+    <color name="hero_start">#042F2E</color>
+    <color name="hero_center">#0F766E</color>
+    <color name="hero_end">#155E75</color>
+    <color name="hero_glass_fill">#22FFFFFF</color>
+    <color name="hero_glass_stroke">#38FFFFFF</color>
+    <color name="hero_income_accent">#6EE7B7</color>
+    <color name="hero_expense_accent">#FDA4AF</color>
 </resources>

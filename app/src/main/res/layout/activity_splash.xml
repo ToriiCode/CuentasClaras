@@ -3,44 +3,56 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/md_primary"
+    android:background="@drawable/bg_splash_gradient"
     android:padding="32dp">
 
-    <ImageView
-        android:id="@+id/ivSplashLogo"
-        android:layout_width="112dp"
-        android:layout_height="112dp"
-        android:contentDescription="@string/app_name"
-        android:src="@drawable/ic_wallet_logo"
+    <FrameLayout
+        android:id="@+id/flLogoBadge"
+        android:layout_width="124dp"
+        android:layout_height="124dp"
+        android:background="@drawable/bg_glass_pill"
+        android:padding="18dp"
         app:layout_constraintBottom_toTopOf="@id/tvSplashTitle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed" />
+        app:layout_constraintVertical_chainStyle="packed">
+
+        <ImageView
+            android:id="@+id/ivSplashLogo"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_wallet_logo" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvSplashTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
+        android:layout_marginTop="24dp"
+        android:letterSpacing="0.02"
         android:text="@string/app_name"
-        android:textColor="@color/md_on_primary"
-        android:textSize="30sp"
+        android:textColor="#FFFFFF"
+        android:textSize="32sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toTopOf="@id/tvSplashSubtitle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/ivSplashLogo" />
+        app:layout_constraintTop_toBottomOf="@id/flLogoBadge" />
 
     <TextView
         android:id="@+id/tvSplashSubtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_glass_pill"
         android:gravity="center"
+        android:paddingHorizontal="18dp"
+        android:paddingVertical="8dp"
         android:text="@string/app_tagline"
-        android:textColor="@color/md_primary_container"
-        android:textSize="15sp"
+        android:textColor="#E2F8F5"
+        android:textSize="13sp"
         app:layout_constraintBottom_toTopOf="@id/pbSplash"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -48,10 +60,10 @@
 
     <ProgressBar
         android:id="@+id/pbSplash"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="28dp"
-        android:indeterminateTint="@color/md_on_primary"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginTop="36dp"
+        android:indeterminateTint="#6EE7B7"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

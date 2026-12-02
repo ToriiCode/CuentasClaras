@@ -36,6 +36,7 @@ import com.github.mikephil.charting.data.PieData;
 import com.github.mikephil.charting.data.PieDataSet;
 import com.github.mikephil.charting.data.PieEntry;
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
+import com.github.mikephil.charting.formatter.PercentFormatter;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -107,24 +108,33 @@ public class DashboardActivity extends BaseSensorThemeActivity {
     private void configureChartsBaseStyle() {
         int chartTextColor = ContextCompat.getColor(this, R.color.chart_text);
 
+        // Estilo Donut moderno (sin etiquetas apretadas dentro de los segmentos)
         binding.pieChartExpenses.getDescription().setEnabled(false);
-        binding.pieChartExpenses.setNoDataText("Registra gastos para visualizar el gráfico.");
+        binding.pieChartExpenses.setNoDataText("Registra gastos para visualizar el análisis.");
         binding.pieChartExpenses.setNoDataTextColor(chartTextColor);
-        binding.pieChartExpenses.setEntryLabelColor(Color.WHITE);
-        binding.pieChartExpenses.setEntryLabelTextSize(11f);
-        binding.pieChartExpenses.setCenterText("Gastos");
+        binding.pieChartExpenses.setDrawEntryLabels(false);
+        binding.pieChartExpenses.setUsePercentValues(true);
+        binding.pieChartExpenses.setHoleRadius(60f);
+        binding.pieChartExpenses.setTransparentCircleRadius(65f);
+        binding.pieChartExpenses.setCenterText("Gastos\npor categoría");
+        binding.pieChartExpenses.setCenterTextSize(13f);
         binding.pieChartExpenses.setCenterTextColor(chartTextColor);
         binding.pieChartExpenses.setHoleColor(Color.TRANSPARENT);
+        binding.pieChartExpenses.setExtraOffsets(8f, 8f, 8f, 8f);
         binding.pieChartExpenses.getLegend().setTextColor(chartTextColor);
+        binding.pieChartExpenses.getLegend().setTextSize(11f);
         binding.pieChartExpenses.getLegend().setWordWrapEnabled(true);
 
         binding.barChartExpenses.getDescription().setEnabled(false);
         binding.barChartExpenses.setNoDataText("Registra gastos para visualizar las barras.");
         binding.barChartExpenses.setNoDataTextColor(chartTextColor);
+        binding.barChartExpenses.setDrawGridBackground(false);
         binding.barChartExpenses.getLegend().setEnabled(false);
         binding.barChartExpenses.getAxisRight().setEnabled(false);
         binding.barChartExpenses.getAxisLeft().setTextColor(chartTextColor);
         binding.barChartExpenses.getAxisLeft().setAxisMinimum(0f);
+        binding.barChartExpenses.getAxisLeft().setGridColor(
+                ContextCompat.getColor(this, R.color.card_stroke));
         XAxis xAxis = binding.barChartExpenses.getXAxis();
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
         xAxis.setGranularity(1f);
@@ -251,9 +261,11 @@ public class DashboardActivity extends BaseSensorThemeActivity {
         pieDataSet.setColors(palette);
         pieDataSet.setValueTextColor(Color.WHITE);
         pieDataSet.setValueTextSize(11f);
-        pieDataSet.setSliceSpace(2f);
-        binding.pieChartExpenses.setData(new PieData(pieDataSet));
-        binding.pieChartExpenses.animateY(500);
+        pieDataSet.setSliceSpace(3f);
+        PieData pieData = new PieData(pieDataSet);
+        pieData.setValueFormatter(new PercentFormatter(binding.pieChartExpenses));
+        binding.pieChartExpenses.setData(pieData);
+        binding.pieChartExpenses.animateY(600);
         binding.pieChartExpenses.invalidate();
 
         BarDataSet barDataSet = new BarDataSet(barEntries, "Gastos");
@@ -300,15 +312,22 @@ public class DashboardActivity extends BaseSensorThemeActivity {
             return;
         }
 
+        int rowIndex = 0;
+        int stripeColor = ContextCompat.getColor(this, R.color.md_surface_elevated);
+        int primaryAccent = ContextCompat.getColor(this, R.color.md_primary);
         for (MonthlySummaryCalculator.CategoryBreakdown cb : breakdown.values()) {
             TableRow row = new TableRow(this);
-            row.setPadding(6, 8, 6, 8);
+            row.setPadding(10, 12, 10, 12);
+            if (rowIndex % 2 == 1) {
+                row.setBackgroundColor(stripeColor);
+            }
             row.addView(makeTableCell(cb.getCategory(), textColor, Gravity.START));
             row.addView(makeTableCell(String.valueOf(cb.getCount()), textColor, Gravity.CENTER));
             row.addView(makeTableCell(CurrencyFormatter.formatCurrency(cb.getTotalAmount()), textColor, Gravity.END));
             row.addView(makeTableCell(String.format(Locale.getDefault(), "%.0f%%", cb.getPercentage()),
-                    textColor, Gravity.END));
+                    primaryAccent, Gravity.END));
             binding.tableCategorySummary.addView(row);
+            rowIndex++;
         }
     }
 

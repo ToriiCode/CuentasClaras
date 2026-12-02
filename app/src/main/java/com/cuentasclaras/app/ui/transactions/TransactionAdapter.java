@@ -81,6 +81,7 @@ public class TransactionAdapter extends RecyclerView.Adapter<TransactionAdapter.
                     binding.getRoot().getContext(),
                     tx.isExpense() ? R.color.expense_red : R.color.income_green);
             binding.tvItemAmount.setTextColor(amountColor);
+            binding.viewTypeIndicator.setBackgroundColor(amountColor);
 
             String typeLabel = tx.isExpense() ? "Gasto" : "Ingreso";
             String meta = typeLabel + " · " + tx.getCategory() + " · "

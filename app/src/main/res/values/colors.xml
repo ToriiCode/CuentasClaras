@@ -1,35 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Paleta principal (Tema Claro) - Identidad financiera moderna -->
-    <color name="md_primary">#0F766E</color>
+    <!-- Paleta Fintech Premium (Tema Claro: Pearl & Deep Emerald) -->
+    <color name="md_primary">#0D7A6F</color>
+    <color name="md_primary_dark">#064E3B</color>
+    <color name="md_primary_light">#14B8A6</color>
     <color name="md_on_primary">#FFFFFF</color>
-    <color name="md_primary_container">#CCFBF1</color>
-    <color name="md_on_primary_container">#042F2E</color>
+    <color name="md_primary_container">#D1FAE5</color>
+    <color name="md_on_primary_container">#064E3B</color>
 
-    <color name="md_secondary">#1D4ED8</color>
+    <color name="md_secondary">#2563EB</color>
     <color name="md_on_secondary">#FFFFFF</color>
     <color name="md_secondary_container">#DBEAFE</color>
     <color name="md_on_secondary_container">#1E3A8A</color>
 
-    <color name="md_background">#F4F7F6</color>
+    <color name="md_background">#F1F5F9</color>
     <color name="md_surface">#FFFFFF</color>
-    <color name="md_surface_variant">#E7EEEC</color>
-    <color name="md_on_surface">#111827</color>
-    <color name="md_on_surface_variant">#4B5563</color>
+    <color name="md_surface_elevated">#F8FAFC</color>
+    <color name="md_surface_variant">#E2E8F0</color>
+    <color name="md_on_surface">#0F172A</color>
+    <color name="md_on_surface_variant">#64748B</color>
     <color name="md_outline">#CBD5E1</color>
+    <color name="card_stroke">#E2E8F0</color>
 
     <!-- Colores semánticos financieros -->
-    <color name="income_green">#15803D</color>
-    <color name="expense_red">#DC2626</color>
-    <color name="warning_amber">#D97706</color>
-    <color name="chart_text">#1F2937</color>
+    <color name="income_green">#10B981</color>
+    <color name="income_green_soft">#D1FAE5</color>
+    <color name="expense_red">#EF4444</color>
+    <color name="expense_red_soft">#FEE2E2</color>
+    <color name="warning_amber">#F59E0B</color>
+    <color name="star_gold">#F59E0B</color>
+    <color name="chart_text">#1E293B</color>
 
-    <!-- Paleta de categorías para gráficos -->
-    <color name="cat_food">#0F766E</color>
-    <color name="cat_transport">#2563EB</color>
-    <color name="cat_housing">#7C3AED</color>
-    <color name="cat_health">#DC2626</color>
-    <color name="cat_leisure">#EA580C</color>
-    <color name="cat_education">#0891B2</color>
+    <!-- Degradados Hero (Tarjeta principal estilo banco digital) -->
+    <color name="hero_start">#064E3B</color>
+    <color name="hero_center">#0D7A6F</color>
+    <color name="hero_end">#0E7490</color>
+    <color name="hero_glass_fill">#24FFFFFF</color>
+    <color name="hero_glass_stroke">#40FFFFFF</color>
+    <color name="hero_income_accent">#6EE7B7</color>
+    <color name="hero_expense_accent">#FDA4AF</color>
+
+    <!-- Paleta vibrante y armónica para categorías (MPAndroidChart) -->
+    <color name="cat_food">#10B981</color>
+    <color name="cat_transport">#3B82F6</color>
+    <color name="cat_housing">#8B5CF6</color>
+    <color name="cat_health">#F43F5E</color>
+    <color name="cat_leisure">#F97316</color>
+    <color name="cat_education">#06B6D4</color>
     <color name="cat_other">#64748B</color>
 </resources>
