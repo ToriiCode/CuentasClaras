@@ -6,13 +6,13 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 /**
  * Manejador de la base de datos local SQLite (SQLiteOpenHelper).
- * Almacena gastos/ingresos diarios y el perfil local (con ruta de foto) para garantizar
- * funcionamiento 100% offline y respuesta instantánea.
+ * Almacena gastos/ingresos diarios, perfil local (con ruta de foto) y la bóveda de ahorros
+ * para garantizar funcionamiento 100% offline y respuesta instantánea.
  */
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     public static final String DATABASE_NAME = "cuentas_claras.db";
-    public static final int DATABASE_VERSION = 1;
+    public static final int DATABASE_VERSION = 2;
 
     // Tabla de movimientos (gastos e ingresos)
     public static final String TABLE_TRANSACTIONS = "transactions";
@@ -38,6 +38,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_PROF_CURRENCY = "currency_code";
     public static final String COL_PROF_UPDATED_AT = "updated_at";
 
+    // Tabla de bóveda de ahorros (aportes y retiros de emergencia)
+    public static final String TABLE_SAVINGS_ENTRIES = "savings_entries";
+    public static final String COL_SAV_ID = "id";
+    public static final String COL_SAV_USER_ID = "user_id";
+    public static final String COL_SAV_TYPE = "entry_type";
+    public static final String COL_SAV_AMOUNT = "amount";
+    public static final String COL_SAV_NOTE = "note";
+    public static final String COL_SAV_DATE_MILLIS = "date_millis";
+
     private static volatile DatabaseHelper instance;
 
     private DatabaseHelper(Context context) {
@@ -57,7 +66,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        // Creación de la tabla de movimientos financieros
         String createTransactionsSql = "CREATE TABLE " + TABLE_TRANSACTIONS + " ("
                 + COL_TX_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + COL_TX_USER_ID + " TEXT NOT NULL, "
@@ -77,7 +85,6 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("CREATE INDEX idx_tx_user_date ON " + TABLE_TRANSACTIONS
                 + " (" + COL_TX_USER_ID + ", " + COL_TX_DATE_MILLIS + " DESC)");
 
-        // Creación de la tabla de perfil local con ruta interna de foto
         String createProfileSql = "CREATE TABLE " + TABLE_USER_PROFILE + " ("
                 + COL_PROF_USER_ID + " TEXT PRIMARY KEY, "
                 + COL_PROF_NAME + " TEXT NOT NULL, "
@@ -87,13 +94,30 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + COL_PROF_UPDATED_AT + " INTEGER NOT NULL"
                 + ")";
         db.execSQL(createProfileSql);
+
+        createSavingsTable(db);
+    }
+
+    private void createSavingsTable(SQLiteDatabase db) {
+        String createSavingsSql = "CREATE TABLE IF NOT EXISTS " + TABLE_SAVINGS_ENTRIES + " ("
+                + COL_SAV_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_SAV_USER_ID + " TEXT NOT NULL, "
+                + COL_SAV_TYPE + " TEXT NOT NULL, "
+                + COL_SAV_AMOUNT + " REAL NOT NULL, "
+                + COL_SAV_NOTE + " TEXT NOT NULL, "
+                + COL_SAV_DATE_MILLIS + " INTEGER NOT NULL"
+                + ")";
+        db.execSQL(createSavingsSql);
+
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_sav_user_date ON " + TABLE_SAVINGS_ENTRIES
+                + " (" + COL_SAV_USER_ID + ", " + COL_SAV_DATE_MILLIS + " DESC)");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Estrategia controlada de migración para futuras versiones de esquema
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_TRANSACTIONS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_USER_PROFILE);
-        onCreate(db);
+        // Migración incremental segura: conserva movimientos y perfil existentes al pasar a v2
+        if (oldVersion < 2) {
+            createSavingsTable(db);
+        }
     }
 }

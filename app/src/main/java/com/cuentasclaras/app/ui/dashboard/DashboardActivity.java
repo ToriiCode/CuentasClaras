@@ -23,6 +23,7 @@ import com.cuentasclaras.app.ui.common.BaseSensorThemeActivity;
 import com.cuentasclaras.app.ui.common.ResourceState;
 import com.cuentasclaras.app.ui.map.ExpenseMapActivity;
 import com.cuentasclaras.app.ui.profile.ProfileSettingsActivity;
+import com.cuentasclaras.app.ui.savings.SavingsVaultActivity;
 import com.cuentasclaras.app.ui.transactions.TransactionsActivity;
 import com.cuentasclaras.app.util.CsvExporter;
 import com.cuentasclaras.app.util.CurrencyFormatter;
@@ -183,6 +184,15 @@ public class DashboardActivity extends BaseSensorThemeActivity {
         viewModel.getMonthlyBudgetLimit().observe(this, limit -> {
             latestBudgetLimit = limit != null ? limit : 0.0;
             updateBudgetProgressBar();
+        });
+
+        viewModel.getSavingsStats().observe(this, stats -> {
+            if (stats == null) {
+                return;
+            }
+            binding.tvDashboardSavingsSummary.setText(
+                    "Ahorrado: " + CurrencyFormatter.formatCurrency(stats.getTotalVaultBalance())
+                            + " · " + stats.getBadgeText());
         });
 
         viewModel.getExportedCsvFile().observe(this, file -> lastExportedCsv = file);
@@ -382,6 +392,16 @@ public class DashboardActivity extends BaseSensorThemeActivity {
             intent.putExtra(ExpenseMapActivity.EXTRA_FOCUS_TITLE, "Mis gastos en el mapa");
             startActivity(intent);
         });
+
+        // Intent explícito #5: Dashboard -> Bóveda de Ahorros
+        View.OnClickListener openSavingsListener = v -> {
+            Intent intent = new Intent(this, SavingsVaultActivity.class);
+            intent.putExtra(SavingsVaultActivity.EXTRA_USER_NAME,
+                    currentUser.getDisplayName() != null ? currentUser.getDisplayName() : "Usuario");
+            startActivity(intent);
+        };
+        binding.cardSavingsShortcut.setOnClickListener(openSavingsListener);
+        binding.btnOpenSavings.setOnClickListener(openSavingsListener);
 
         binding.btnQuickLogout.setOnClickListener(v -> {
             authRepository.logout();

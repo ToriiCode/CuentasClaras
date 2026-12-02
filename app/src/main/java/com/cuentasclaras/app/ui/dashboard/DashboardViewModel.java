@@ -8,18 +8,21 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.cuentasclaras.app.data.local.model.SavingsEntry;
 import com.cuentasclaras.app.data.local.model.Transaction;
 import com.cuentasclaras.app.data.local.model.UserProfile;
 import com.cuentasclaras.app.data.remote.FirestoreDataSource;
 import com.cuentasclaras.app.data.remote.model.Budget;
 import com.cuentasclaras.app.data.repository.CloudFinanceRepository;
 import com.cuentasclaras.app.data.repository.ProfileRepository;
+import com.cuentasclaras.app.data.repository.SavingsRepository;
 import com.cuentasclaras.app.data.repository.TransactionRepository;
 import com.cuentasclaras.app.ui.common.ResourceState;
 import com.cuentasclaras.app.util.AppExecutors;
 import com.cuentasclaras.app.util.CsvExporter;
 import com.cuentasclaras.app.util.CurrencyFormatter;
 import com.cuentasclaras.app.util.MonthlySummaryCalculator;
+import com.cuentasclaras.app.util.SavingsStatsCalculator;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -34,12 +37,15 @@ public class DashboardViewModel extends AndroidViewModel {
 
     private final TransactionRepository transactionRepository;
     private final ProfileRepository profileRepository;
+    private final SavingsRepository savingsRepository;
     private final CloudFinanceRepository cloudRepository;
     private final AppExecutors executors;
 
     private final MutableLiveData<UserProfile> userProfile = new MutableLiveData<>();
     private final MutableLiveData<List<Transaction>> transactions = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<MonthlySummaryCalculator.MonthlySummary> monthlySummary =
+            new MutableLiveData<>();
+    private final MutableLiveData<SavingsStatsCalculator.SavingsStats> savingsStats =
             new MutableLiveData<>();
     private final MutableLiveData<Double> monthlyBudgetLimit = new MutableLiveData<>(0.0);
     private final MutableLiveData<ResourceState<String>> backgroundTaskState =
@@ -51,6 +57,7 @@ public class DashboardViewModel extends AndroidViewModel {
         super(application);
         this.transactionRepository = new TransactionRepository(application);
         this.profileRepository = new ProfileRepository(application);
+        this.savingsRepository = new SavingsRepository(application);
         this.cloudRepository = new CloudFinanceRepository();
         this.executors = AppExecutors.getInstance();
     }
@@ -65,6 +72,10 @@ public class DashboardViewModel extends AndroidViewModel {
 
     public LiveData<MonthlySummaryCalculator.MonthlySummary> getMonthlySummary() {
         return monthlySummary;
+    }
+
+    public LiveData<SavingsStatsCalculator.SavingsStats> getSavingsStats() {
+        return savingsStats;
     }
 
     public LiveData<Double> getMonthlyBudgetLimit() {
@@ -109,6 +120,18 @@ public class DashboardViewModel extends AndroidViewModel {
             @Override
             public void onError(String message) {
                 errorMessage.setValue(message);
+            }
+        });
+
+        savingsRepository.loadAll(userId, new SavingsRepository.Callback<List<SavingsEntry>>() {
+            @Override
+            public void onSuccess(List<SavingsEntry> data) {
+                savingsStats.setValue(SavingsStatsCalculator.calculate(data, System.currentTimeMillis()));
+            }
+
+            @Override
+            public void onError(String message) {
+                // Mantiene UI operativa si hay error de lectura
             }
         });
 

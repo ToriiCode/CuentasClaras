@@ -340,6 +340,72 @@
                 app:iconTint="@color/md_primary" />
         </LinearLayout>
 
+        <!-- Tarjeta de acceso rápido a Bóveda de Ahorros (Activity dedicada) -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/cardSavingsShortcut"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            app:cardBackgroundColor="@color/md_surface"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="3dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/llNavRow2">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="14dp">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:contentDescription="Bóveda de Ahorros"
+                    android:src="@drawable/ic_savings_vault" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Bóveda de Ahorros"
+                        android:textColor="@color/md_on_surface"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvDashboardSavingsSummary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Ahorrado: $0 · 0% vs mes ant."
+                        android:textColor="@color/md_on_surface_variant"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOpenSavings"
+                    style="@style/Widget.CuentasClaras.Button.Tonal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:minHeight="36dp"
+                    android:paddingHorizontal="14dp"
+                    android:text="Abrir"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </androidx.cardview.widget.CardView>
+
         <!-- Tarjeta Multimedia #2: Gráficos Donut/Barras (MPAndroidChart) -->
         <androidx.cardview.widget.CardView
             android:id="@+id/cardCharts"
@@ -351,7 +417,7 @@
             app:cardElevation="3dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/llNavRow2">
+            app:layout_constraintTop_toBottomOf="@id/cardSavingsShortcut">
 
             <LinearLayout
                 android:layout_width="match_parent"
