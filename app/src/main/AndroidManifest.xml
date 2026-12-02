@@ -11,13 +11,8 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Declaramos la cámara y GPS como opcionales para no bloquear dispositivos sin hardware -->
-    <uses-feature
-        android:name="android.hardware.camera"
-        android:required="false" />
-    <uses-feature
-        android:name="android.hardware.location.gps"
-        android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <application
         android:allowBackup="false"
@@ -27,7 +22,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.CuentasClaras">
 
-        <!-- FileProvider seguro para compartir fotos de cámara y archivos CSV exportados -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -38,9 +32,8 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- Pantalla de carga inicial (Splash) -->
         <activity
-            android:name=".ui.splash.SplashActivity"
+            android:name=".view.SplashActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -48,49 +41,41 @@
             </intent-filter>
         </activity>
 
-        <!-- Autenticación: inicio de sesión y registro -->
         <activity
-            android:name=".ui.auth.LoginActivity"
+            android:name=".view.LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Panel principal (Dashboard) -->
         <activity
-            android:name=".ui.dashboard.DashboardActivity"
+            android:name=".view.DashboardActivity"
             android:exported="false" />
 
-        <!-- Movimientos financieros (CRUD SQLite) -->
         <activity
-            android:name=".ui.transactions.TransactionsActivity"
+            android:name=".view.TransactionsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Perfil local, foto de perfil y ajustes -->
         <activity
-            android:name=".ui.profile.ProfileSettingsActivity"
+            android:name=".view.ProfileSettingsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Presupuestos mensuales y metas de ahorro (Cloud Firestore) -->
         <activity
-            android:name=".ui.budgets.BudgetsGoalsActivity"
+            android:name=".view.BudgetsGoalsActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Mapa interactivo de gastos geolocalizados (osmdroid + GPS) -->
         <activity
-            android:name=".ui.map.ExpenseMapActivity"
+            android:name=".view.ExpenseMapActivity"
             android:exported="false" />
 
-        <!-- Bóveda de ahorros dedicada (aportes, emergencias y % mejora mensual) -->
         <activity
-            android:name=".ui.savings.SavingsVaultActivity"
+            android:name=".view.SavingsVaultActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Servicio oficial de Android para leer notificaciones bancarias (solo con permiso del usuario) -->
         <service
-            android:name=".data.service.BankNotificationListenerService"
+            android:name=".data.BankNotificationListenerService"
             android:exported="false"
             android:label="Detector bancario Cuentas Claras"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
@@ -100,5 +85,4 @@
         </service>
 
     </application>
-
 </manifest>

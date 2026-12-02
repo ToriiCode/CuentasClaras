@@ -3,8 +3,8 @@ package com.cuentasclaras.app;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
-import com.cuentasclaras.app.data.local.model.Transaction;
-import com.cuentasclaras.app.util.MonthlySummaryCalculator;
+import com.cuentasclaras.app.model.Transaction;
+import com.cuentasclaras.app.util.FinanceUtils;
 
 import org.junit.Test;
 
@@ -12,7 +12,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Pruebas unitarias del calculador de resumen mensual ejecutado en ExecutorService.
+ * Pruebas unitarias del resumen mensual calculado en ExecutorService (FinanceUtils).
  */
 public class MonthlySummaryCalculatorTest {
 
@@ -27,7 +27,7 @@ public class MonthlySummaryCalculatorTest {
                         "Tarjeta Bip!", 1700000002000L, true, 3f, -33.45, -70.65, true)
         );
 
-        MonthlySummaryCalculator.MonthlySummary summary = MonthlySummaryCalculator.calculate(list);
+        FinanceUtils.MonthlySummary summary = FinanceUtils.calculateMonthlySummary(list);
 
         assertEquals(500000.0, summary.getTotalIncome(), 0.01);
         assertEquals(100000.0, summary.getTotalExpense(), 0.01);

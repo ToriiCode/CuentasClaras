@@ -11,7 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatDelegate;
 
-import com.cuentasclaras.app.data.local.ThemePreferences;
+import com.cuentasclaras.app.data.AppPreferences;
 
 /**
  * Controlador del sensor de luminosidad (Sensor.TYPE_LIGHT) para alternar automáticamente
@@ -33,7 +33,7 @@ public class LightSensorThemeManager implements SensorEventListener {
     private final SensorManager sensorManager;
     @Nullable
     private final Sensor lightSensor;
-    private final ThemePreferences themePreferences;
+    private final AppPreferences appPreferences;
     @Nullable
     private OnLuxReadingListener luxListener;
 
@@ -46,7 +46,7 @@ public class LightSensorThemeManager implements SensorEventListener {
         this.lightSensor = (sensorManager != null)
                 ? sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
                 : null;
-        this.themePreferences = new ThemePreferences(appContext);
+        this.appPreferences = new AppPreferences(appContext);
     }
 
     /**
@@ -65,7 +65,7 @@ public class LightSensorThemeManager implements SensorEventListener {
      * Si no hay sensor o el modo automático está desactivado, no registra nada.
      */
     public void start() {
-        if (!hasLightSensor() || !themePreferences.isAutoLightSensorEnabled() || isRegistered) {
+        if (!hasLightSensor() || !appPreferences.isAutoLightSensorEnabled() || isRegistered) {
             return;
         }
         try {
@@ -93,10 +93,6 @@ public class LightSensorThemeManager implements SensorEventListener {
     /**
      * Evalúa si corresponde cambiar el modo de tema dada la lectura en lux y el modo actual,
      * respetando la banda de histéresis. Método estático puro para facilitar pruebas unitarias.
-     *
-     * @param lux             lectura actual del sensor en lux
-     * @param currentlyDark   true si el modo oscuro está activo
-     * @return Boolean.TRUE para cambiar a oscuro, Boolean.FALSE para claro, o null si no debe cambiar
      */
     @Nullable
     public static Boolean evaluateHysteresisDecision(float lux, boolean currentlyDark) {
@@ -109,7 +105,6 @@ public class LightSensorThemeManager implements SensorEventListener {
         if (currentlyDark && lux > LIGHT_THRESHOLD_LUX) {
             return Boolean.FALSE;
         }
-        // Dentro de la zona muerta [20..45] lux se conserva el tema actual sin parpadeos
         return null;
     }
 
@@ -123,7 +118,7 @@ public class LightSensorThemeManager implements SensorEventListener {
             luxListener.onLuxChanged(lux);
         }
 
-        if (!themePreferences.isAutoLightSensorEnabled()) {
+        if (!appPreferences.isAutoLightSensorEnabled()) {
             return;
         }
 

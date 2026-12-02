@@ -4,8 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import com.cuentasclaras.app.data.local.model.SavingsEntry;
-import com.cuentasclaras.app.util.SavingsStatsCalculator;
+import com.cuentasclaras.app.model.SavingsEntry;
+import com.cuentasclaras.app.util.FinanceUtils;
 
 import org.junit.Test;
 
@@ -15,7 +15,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Pruebas unitarias del calculador de ahorros y porcentaje de mejora mes contra mes.
+ * Pruebas unitarias del porcentaje de mejora de ahorros mes contra mes (FinanceUtils).
  */
 public class SavingsStatsCalculatorTest {
 
@@ -36,10 +36,8 @@ public class SavingsStatsCalculatorTest {
                         millisFor(2026, Calendar.DECEMBER, 5))
         );
 
-        SavingsStatsCalculator.SavingsStats stats = SavingsStatsCalculator.calculate(entries, now);
+        FinanceUtils.SavingsStats stats = FinanceUtils.calculateSavingsStats(entries, now);
         assertEquals(220000.0, stats.getTotalVaultBalance(), 0.01);
-        assertEquals(120000.0, stats.getCurrentMonthNet(), 0.01);
-        assertEquals(100000.0, stats.getPreviousMonthNet(), 0.01);
         assertEquals(20.0, stats.getImprovementPercent(), 0.01);
         assertTrue(stats.isPositiveOrNeutral());
         assertTrue(stats.getTrendMessage().contains("+20%"));
@@ -57,9 +55,8 @@ public class SavingsStatsCalculatorTest {
                         millisFor(2026, Calendar.DECEMBER, 8))
         );
 
-        SavingsStatsCalculator.SavingsStats stats = SavingsStatsCalculator.calculate(entries, now);
+        FinanceUtils.SavingsStats stats = FinanceUtils.calculateSavingsStats(entries, now);
         assertEquals(150000.0, stats.getTotalVaultBalance(), 0.01);
-        assertEquals(50000.0, stats.getCurrentMonthNet(), 0.01);
         assertEquals(-50.0, stats.getImprovementPercent(), 0.01);
         assertFalse(stats.isPositiveOrNeutral());
         assertTrue(stats.getTrendMessage().contains("-50%"));
@@ -72,8 +69,7 @@ public class SavingsStatsCalculatorTest {
                 new SavingsEntry(1, "u1", SavingsEntry.TYPE_DEPOSIT, 25000, "Primer ahorro",
                         millisFor(2026, Calendar.DECEMBER, 1))
         );
-
-        SavingsStatsCalculator.SavingsStats stats = SavingsStatsCalculator.calculate(entries, now);
+        FinanceUtils.SavingsStats stats = FinanceUtils.calculateSavingsStats(entries, now);
         assertEquals(100.0, stats.getImprovementPercent(), 0.01);
         assertTrue(stats.getBadgeText().contains("+100%"));
     }

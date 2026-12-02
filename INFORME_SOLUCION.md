@@ -70,10 +70,10 @@ flowchart TD
 - **SQLite (`DatabaseHelper` — `SQLiteOpenHelper`)**:
   - Tablas: `transactions` (gastos e ingresos diarios, con campos `is_recurring`, `worth_it_rating`, `latitude`, `longitude`, `has_location`) y `user_profile` (nombre local, correo, `photo_path` apuntando al almacenamiento interno privado `filesDir/profile/`).
   - **Por qué SQLite**: el registro diario de compras debe funcionar sin depender de conectividad móvil, ofrecer respuesta instantánea en consultas/agregaciones locales y mantener referencias a archivos locales de imagen.
-- **Cloud Firestore (`FirestoreDataSource`)**:
+- **Cloud Firestore (`data/FirebaseManager.java`)**:
   - Colecciones aisladas por usuario: `users/{uid}/budgets` (presupuestos mensuales) y `users/{uid}/savingsGoals` (metas de ahorro).
   - **Por qué Firestore**: son registros de planificación de mediano/largo plazo que requieren respaldo en la nube asociado al usuario autenticado y reglas de acceso por cuenta (`firestore.rules`).
-- **Firebase Authentication**:
+- **Firebase Authentication (`data/FirebaseManager.java`)**:
   - Registro, inicio de sesión, mantención de sesión y cierre de sesión mediante correo y contraseña.
 
 ---
@@ -84,7 +84,7 @@ El detalle completo de la tabla de 5 pruebas (Navegación, Validaciones, CRUD SQ
 
 Resumen de medidas de seguridad aplicadas:
 - **Aislamiento por usuario en Cloud Firestore (`firestore.rules`)**: solo el dueño autenticado (`request.auth.uid == userId`) puede leer/escribir sus presupuestos y metas; cualquier otra ruta queda denegada por defecto y los documentos son validados con `hasOnly`/`hasAll`, tipos estrictos y rangos numéricos positivos.
-- **Prevención de SQL Injection**: todas las operaciones en `TransactionLocalDao` y `UserProfileLocalDao` emplean `ContentValues` y consultas parametrizadas (`?` + `selectionArgs`).
+- **Prevención de SQL Injection**: todas las operaciones en `data/DatabaseHelper.java` emplean `ContentValues` y consultas parametrizadas (`?` + `selectionArgs`).
 - **Protección de credenciales**: `app/google-services.json` y keystores están excluidos en `.gitignore`; el repositorio solo incluye `app/google-services.json.example`.
 - **Permisos en tiempo de ejecución y FileProvider**: `CAMERA`, `ACCESS_FINE_LOCATION` y `ACCESS_COARSE_LOCATION` se solicitan en runtime con manejo gracioso de denegación, y el intercambio de archivos de cámara/CSV se realiza exclusivamente mediante `androidx.core.content.FileProvider`.
 

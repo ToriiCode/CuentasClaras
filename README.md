@@ -40,12 +40,19 @@ Por seguridad, `app/google-services.json` está excluido en `.gitignore` y **no 
 
 ## 3. Justificación de Almacenamiento: SQLite vs. Cloud Firestore
 
-- **SQLite local (`DatabaseHelper`, `TransactionLocalDao`, `UserProfileLocalDao`)**:
-  - Almacena **gastos/ingresos diarios** y **datos de perfil local (incluyendo la ruta interna de la foto de perfil)**.
+- **SQLite local (`data/DatabaseHelper.java`)**:
+  - Almacena **gastos/ingresos diarios**, **bóveda de ahorros** y **datos de perfil local (incluyendo la ruta interna de la foto de perfil)**.
   - **Justificación**: los movimientos cotidianos se registran y consultan con alta frecuencia, deben operar **100% offline** sin latencia de red y la foto de perfil referencia un archivo privado almacenado en el almacenamiento interno del dispositivo (`filesDir/profile/`).
-- **Cloud Firestore (`FirestoreDataSource`, `CloudFinanceRepository`)**:
+- **Cloud Firestore (`data/FirebaseManager.java`)**:
   - Almacena **presupuestos mensuales** (`users/{uid}/budgets`) y **metas de ahorro** (`users/{uid}/savingsGoals`).
   - **Justificación**: son datos de planificación financiera de menor frecuencia de escritura que se benefician de respaldo en la nube por cuenta autenticada, protegidos con aislamiento estricto por `request.auth.uid` mediante `firestore.rules`.
+
+### Estructura MVVM (5 Carpetas Planas)
+- `model/` — Modelos de datos (`Transaction`, `UserProfile`, `SavingsEntry`, `Budget`, `SavingsGoal`).
+- `view/` — Pantallas (`Activities`) y adaptadores de `RecyclerView`.
+- `viewmodel/` — `ViewModels` con `LiveData` y `ResourceState`.
+- `data/` — `DatabaseHelper` (SQLite), `FirebaseManager` (Auth + Firestore), `AppPreferences`, `AppExecutors` y `BankNotificationListenerService`.
+- `util/` — `InputValidator`, `FinanceUtils`, `ImageUtils`, `LightSensorThemeManager`, `LocationHelper` y `BankNotificationHelper`.
 
 ---
 

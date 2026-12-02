@@ -6,22 +6,20 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import com.cuentasclaras.app.data.local.model.Transaction;
-import com.cuentasclaras.app.util.BankNotificationParser;
+import com.cuentasclaras.app.model.Transaction;
+import com.cuentasclaras.app.util.BankNotificationHelper;
 
 import org.junit.Test;
 
 /**
- * Pruebas unitarias del parser local de notificaciones bancarias (solo lectura).
+ * Pruebas unitarias del parser local de notificaciones bancarias (BankNotificationHelper).
  */
 public class BankNotificationParserTest {
 
     @Test
     public void compraBancoEstado_extraeGastoMontoCategoriaYComercio() {
-        BankNotificationParser.ParsedMovement result = BankNotificationParser.parse(
-                "BancoEstado",
-                "Compra aprobada con CuentaRUT por $12.990 en LIDER EXPRESS"
-        );
+        BankNotificationHelper.ParsedMovement result = BankNotificationHelper.parse(
+                "BancoEstado", "Compra aprobada con CuentaRUT por $12.990 en LIDER EXPRESS");
         assertNotNull(result);
         assertEquals(Transaction.TYPE_EXPENSE, result.getType());
         assertEquals(12990.0, result.getAmount(), 0.01);
@@ -31,10 +29,8 @@ public class BankNotificationParserTest {
 
     @Test
     public void abonoTenpo_detectaIngresoCorrectamente() {
-        BankNotificationParser.ParsedMovement result = BankNotificationParser.parse(
-                "Tenpo",
-                "Recibiste una transferencia de $1.250.000 de Camila Rojas"
-        );
+        BankNotificationHelper.ParsedMovement result = BankNotificationHelper.parse(
+                "Tenpo", "Recibiste una transferencia de $1.250.000 de Camila Rojas");
         assertNotNull(result);
         assertEquals(Transaction.TYPE_INCOME, result.getType());
         assertEquals(1250000.0, result.getAmount(), 0.01);
@@ -43,16 +39,16 @@ public class BankNotificationParserTest {
 
     @Test
     public void notificacionNoFinanciera_retornaNull() {
-        assertNull(BankNotificationParser.parse("WhatsApp", "Hola, nos vemos a las 5?"));
-        assertNull(BankNotificationParser.parse("BancoEstado", "Actualiza tu app para novedades"));
+        assertNull(BankNotificationHelper.parse("WhatsApp", "Hola, nos vemos a las 5?"));
+        assertNull(BankNotificationHelper.parse("BancoEstado", "Actualiza tu app para novedades"));
     }
 
     @Test
     public void paquetesBancosChilenos_reconocidosEnListaBlanca() {
-        assertTrue(BankNotificationParser.isSupportedBankPackage("cl.bancoestado.app"));
-        assertTrue(BankNotificationParser.isSupportedBankPackage("cl.santander.app"));
-        assertTrue(BankNotificationParser.isSupportedBankPackage("cl.mach.app"));
-        assertTrue(BankNotificationParser.isSupportedBankPackage("com.mercadopago.wallet"));
-        assertFalse(BankNotificationParser.isSupportedBankPackage("com.whatsapp"));
+        assertTrue(BankNotificationHelper.isSupportedBankPackage("cl.bancoestado.app"));
+        assertTrue(BankNotificationHelper.isSupportedBankPackage("cl.santander.app"));
+        assertTrue(BankNotificationHelper.isSupportedBankPackage("cl.mach.app"));
+        assertTrue(BankNotificationHelper.isSupportedBankPackage("com.mercadopago.wallet"));
+        assertFalse(BankNotificationHelper.isSupportedBankPackage("com.whatsapp"));
     }
 }
